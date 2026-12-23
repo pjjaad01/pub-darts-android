@@ -47,11 +47,10 @@
       image-rendering: crisp-edges;
     }
 
-    /* Wood pub wall texture */
+    /* Wood pub wall texture (clean backdrop so throw channels stand out clearly) */
     .pub-bg {
       background:
         radial-gradient(ellipse 85% 48% at 50% 18%, rgba(255, 210, 128, 0.17) 0%, rgba(255, 180, 90, 0.04) 48%, rgba(0, 0, 0, 0) 76%),
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 42px),
         linear-gradient(180deg, #24160e 0%, #170e0a 52%, #0e0906 100%);
     }
 
@@ -846,6 +845,137 @@
       color: var(--gold);
     }
 
+    /* ================= INTERACTIVE HOW-TO DEMO ================= */
+    .demo-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.78fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .demo-tab {
+      background: rgba(10, 17, 14, 0.85);
+      border: 1.5px solid #3c5448;
+      color: #c8bfa9;
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    .demo-tab.active {
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .demo-stage {
+      background: radial-gradient(ellipse at 50% 25%, #261910 0%, #120c08 85%);
+      border: 2px solid #6b4c32;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    #demoCanvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+      border-radius: 8px;
+    }
+    .demo-step-pill {
+      margin: 0 0 10px;
+      background: rgba(245, 194, 73, 0.14);
+      border: 1px solid rgba(245, 194, 73, 0.45);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef08a;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.3;
+    }
+
+    /* ================= GOLDEN 180 SPECTACLE ================= */
+    .gold180-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      pointer-events: none;
+      z-index: 35;
+      overflow: hidden;
+    }
+    .gold180-overlay.active {
+      display: flex;
+      animation: gold180Lifecycle 3.3s ease-in-out forwards;
+    }
+    .gold180-halo {
+      position: absolute;
+      width: 86vw;
+      max-width: 380px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.48) 0%, rgba(245, 158, 11, 0.22) 38%, rgba(234, 88, 12, 0.05) 64%, transparent 76%);
+      animation: gold180HaloSpin 3.3s linear forwards;
+    }
+    .gold180-num {
+      position: relative;
+      font-family: Impact, Georgia, 'Arial Black', serif;
+      font-size: clamp(92px, 28vw, 138px);
+      font-weight: 900;
+      letter-spacing: 3px;
+      line-height: 0.95;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef08a 22%, #f59e0b 52%, #b45309 78%, #fde047 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 2.5px #78350f;
+      filter: drop-shadow(0 6px 0 #451a03) drop-shadow(0 0 26px rgba(250, 204, 21, 0.95));
+      animation: gold180Pop 3.3s cubic-bezier(0.18, 1.3, 0.35, 1) forwards;
+    }
+    .gold180-sub {
+      position: relative;
+      margin-top: 6px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(120, 53, 15, 0.94), rgba(69, 26, 3, 0.96));
+      border: 2px solid #fde047;
+      font-family: Georgia, serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 2.4px;
+      color: #fef9c3;
+      text-transform: uppercase;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7), 0 0 18px rgba(250, 204, 21, 0.65);
+    }
+    @keyframes gold180Lifecycle {
+      0%   { opacity: 0; }
+      10%  { opacity: 1; }
+      74%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes gold180Pop {
+      0%   { transform: scale(0.22) translateY(28px); }
+      14%  { transform: scale(1.14) translateY(-4px); }
+      22%  { transform: scale(0.98) translateY(0); }
+      32%  { transform: scale(1.04) translateY(-2px); }
+      74%  { transform: scale(1.02) translateY(-4px); }
+      100% { transform: scale(1.16) translateY(-22px); }
+    }
+    @keyframes gold180HaloSpin {
+      0%   { transform: scale(0.4); opacity: 0; }
+      16%  { transform: scale(1.05); opacity: 1; }
+      72%  { transform: scale(1.12); opacity: 0.9; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
     .modal-actions {
       display: flex;
       flex-direction: column;
@@ -881,7 +1011,7 @@
       </div>
     </div>
 
-    <div class="version-note">Offline Android Edition · v1.0</div>
+    <div class="version-note">Offline Android Edition · v1.1</div>
   </section>
 
   <!-- ================= MATCH SETUP SCREEN ================= -->
@@ -973,6 +1103,7 @@
       <div class="mode-pill" id="hudModePill">501 · STRAIGHT OUT</div>
       <div class="hud-tools">
         <button class="hud-chip active" id="btnToggleCtrl" title="Switch Throw Mode">FLICK</button>
+        <button class="hud-chip" id="btnGameDemo" title="How to Play Demo">?</button>
         <button class="hud-chip" id="btnToggleSound" title="Mute / Unmute">🔊</button>
       </div>
     </div>
@@ -1059,28 +1190,52 @@
   <div class="overlay" id="overlayPause">
     <div class="modal">
       <div class="modal-title">Match Paused</div>
-      <p class="modal-sub">Switch throw styles anytime or restart the leg.</p>
+      <p class="modal-sub">Switch throw styles anytime or view the throwing demo.</p>
       <div class="modal-actions">
         <button class="btn btn-primary" id="btnResume">Resume Match</button>
-        <button class="btn btn-gold" id="btnRestartLeg">Restart Match</button>
+        <button class="btn btn-gold" id="btnPauseDemo">How to Play &amp; Demo</button>
+        <button class="btn btn-chalk" id="btnRestartLeg">Restart Match</button>
         <button class="btn btn-chalk" id="btnQuitTitle">Quit to Title</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= HOW TO PLAY OVERLAY ================= -->
+  <!-- ================= GOLDEN 180 SPECTACLE ================= -->
+  <div class="gold180-overlay" id="overlay180" aria-hidden="true">
+    <div class="gold180-halo"></div>
+    <div class="gold180-num">180</div>
+    <div class="gold180-sub">★ One Hundred &amp; Eighty ★</div>
+  </div>
+
+  <!-- ================= HOW TO PLAY & ANIMATED DEMO OVERLAY ================= -->
   <div class="overlay" id="overlayHelp">
-    <div class="modal">
-      <div class="modal-title">How to Play</div>
-      <ul class="help-list">
-        <li><strong>Swipe-Up Flick Mode:</strong> Touch &amp; drag in the lower half to move the crosshair onto your target, then flick straight upward! Aim for the green power sweet spot.</li>
-        <li><strong>Aim-Lock Tap Mode:</strong> Tap or drag directly on the dartboard to set your target, watch the swaying reticle &amp; power bar, then tap the bottom zone to release.</li>
-        <li><strong>501 / 301:</strong> Count down from 501 or 301 to exactly 0. In <em>Double Out</em>, your winning dart must land on a Double ring or Bullseye (50).</li>
-        <li><strong>Cricket:</strong> Hit 15–20 and Bull 3 times to close each number. Extra hits score points until your opponent closes it too.</li>
-        <li><strong>Around the Clock:</strong> Hit 1 through 20 in order, then finish on either Bull!</li>
-      </ul>
+    <div class="modal" style="max-width: 375px; padding: 15px 14px;">
+      <div class="modal-title" style="font-size:21px;">How to Play</div>
+      <div class="demo-tabs" id="demoTabs">
+        <button class="demo-tab active" data-tab="flick">Swipe Flick</button>
+        <button class="demo-tab" data-tab="lock">Aim-Lock</button>
+        <button class="demo-tab" data-tab="rules">Rules</button>
+      </div>
+
+      <div id="demoVisualPane">
+        <div class="demo-stage">
+          <canvas id="demoCanvas"></canvas>
+        </div>
+        <div class="demo-step-pill" id="demoStepText">1. Touch the dartboard to set your aim crosshair</div>
+      </div>
+
+      <div id="demoRulesPane" style="display:none;">
+        <ul class="help-list">
+          <li><strong>5 Throwing Channels:</strong> The bright lanes below the Oche line align directly with the dartboard. Stay straight inside a channel for pinpoint horizontal accuracy!</li>
+          <li><strong>501 / 301:</strong> Count down to exactly 0. In <em>Double Out</em>, finish on a Double ring or Bullseye (50). Hit three Treble 20s for a <strong>Golden 180</strong>!</li>
+          <li><strong>Cricket:</strong> Hit 15–20 and Bull 3 times to close each number. Extra hits score points until your opponent closes it too.</li>
+          <li><strong>Around the Clock:</strong> Hit 1 through 20 in order, then finish on either Bull!</li>
+        </ul>
+      </div>
+
       <div class="modal-actions">
-        <button class="btn btn-gold" id="btnCloseHelp">Got It!</button>
+        <button class="btn btn-primary" id="btnUseDemoMode" style="padding:11px 14px; font-size:13px;">Use Swipe-Flick Mode</button>
+        <button class="btn btn-gold" id="btnCloseHelp" style="padding:11px 14px; font-size:13px;">Got It!</button>
       </div>
     </div>
   </div>
@@ -1333,6 +1488,100 @@
       }
     }
 
+    function playFireworkPop(delaySec) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime + (delaySec || 0);
+      // Low shell thump
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, t);
+      osc.frequency.exponentialRampToValueAtTime(34, t + 0.16);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.28, t);
+      og.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(og).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.19);
+
+      // Sparkling crackle burst
+      const dur = 0.36;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        const p = i / d.length;
+        const crackle = Math.random() > 0.82 ? 1.5 : 0.45;
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-p * 3.8) * crackle;
+      }
+      const nsrc = ctx.createBufferSource();
+      nsrc.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 1200;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.22, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      nsrc.connect(hp).connect(ng).connect(ctx.destination);
+      nsrc.start(t);
+    }
+
+    function play180Fanfare() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Grand stadium brass chord fanfare: C5 -> E5 -> G5 -> C6 + warm harmony
+      const melody = [
+        { f: 523.25, t: 0.00, d: 0.24 },
+        { f: 659.25, t: 0.13, d: 0.24 },
+        { f: 783.99, t: 0.26, d: 0.28 },
+        { f: 1046.5, t: 0.42, d: 0.95 },
+        { f: 783.99, t: 0.42, d: 0.95 },
+        { f: 523.25, t: 0.42, d: 0.95 },
+        { f: 1318.5, t: 0.72, d: 0.85 }
+      ];
+      melody.forEach((n) => {
+        ['sawtooth', 'triangle'].forEach((type, vi) => {
+          const osc = ctx.createOscillator();
+          osc.type = type;
+          osc.frequency.setValueAtTime(n.f * (vi === 0 ? 1 : 1.003), now + n.t);
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(2400, now + n.t);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, now + n.t);
+          g.gain.linearRampToValueAtTime(vi === 0 ? 0.08 : 0.13, now + n.t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(lp).connect(g).connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.05);
+        });
+      });
+
+      // Extended roaring pub crowd cheer
+      const dur = 2.4;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        const p = i / d.length;
+        const env = p < 0.15 ? (p / 0.15) : Math.pow(1 - (p - 0.15) / 0.85, 1.3);
+        d[i] = (Math.random() * 2 - 1) * env * 0.65;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1050;
+      bp.Q.value = 0.75;
+      const cg = ctx.createGain();
+      cg.gain.setValueAtTime(0.18, now);
+      src.connect(bp).connect(cg).connect(ctx.destination);
+      src.start(now);
+
+      // Synced firework crackles
+      [0.25, 0.58, 0.92, 1.32, 1.72, 2.1].forEach((delay) => playFireworkPop(delay));
+    }
+
     // ==================== CONFIG & GAME STATE ====================
     const config = {
       matchType: '2p',       // '2p' | 'cpu'
@@ -1413,7 +1662,11 @@
         flyingDart: null,   // {startX, startY, targetNx, targetNy, t, dur, playerIdx, resolved}
         handThrowTimer: 0,
         particles: [],
+        fireworks: [],
         popups: [],
+        channelFlash: null, // { idx, life, clean }
+        activeChannel: 2,   // 0..4 (2 = center)
+        dragStartChannel: 2,
         // Aim state (normalized board coords: 0,0 = bullseye; 1.0 = board outer radius)
         aimNx: 0,
         aimNy: -0.44, // defaults near Treble 20!
@@ -1459,7 +1712,9 @@
       state.embeddedDarts = [];
       state.flyingDart = null;
       state.particles = [];
+      state.fireworks = [];
       state.popups = [];
+      state.channelFlash = null;
       setDefaultAimForTurn();
       hideAllOverlays();
       updateHudAll();
@@ -1654,18 +1909,19 @@
         life: 1.0
       });
 
-      // Check 180 / Ton-40 / Ton on end of 3rd dart
+      // Check 180 (three T20s or 180 turn) / Ton-40 / Ton on end of 3rd dart
+      const hitThreeT20 = state.turnHits.length === 3 && state.turnHits.every((h) => h.num === 20 && h.mult === 3);
+      let is180 = false;
       if (!legWon && !busted && state.dartsLeft === 0) {
         if (state.turnTotal > p.highestTurn) p.highestTurn = state.turnTotal;
-        if (config.gameMode === '501' || config.gameMode === '301') {
+        if (hitThreeT20 || state.turnTotal === 180) {
+          is180 = true;
+          p.tons++;
+          calloutText = '';
+          trigger180Celebration();
+        } else if (config.gameMode === '501' || config.gameMode === '301') {
           if (state.turnTotal >= 100) p.tons++;
-          if (state.turnTotal === 180) {
-            calloutText = 'ONE HUNDRED AND EIGHTY!!';
-            calloutStyle = 'mega';
-            playFanfare(true);
-            haptic(90);
-            spawnConfetti();
-          } else if (state.turnTotal >= 140) {
+          if (state.turnTotal >= 140) {
             calloutText = 'TON FORTY! (' + state.turnTotal + ')';
             calloutStyle = 'mega';
             playFanfare(true);
@@ -1676,6 +1932,10 @@
         }
       } else if (legWon) {
         if (state.turnTotal > p.highestTurn) p.highestTurn = state.turnTotal;
+        if (hitThreeT20 || state.turnTotal === 180) {
+          is180 = true;
+          trigger180Celebration();
+        }
       }
 
       if (calloutText) showCallout(calloutText, calloutStyle);
@@ -1685,19 +1945,22 @@
         p.legsWon++;
         state.legOver = true;
         state.turnEnded = true;
-        playFanfare(true);
-        haptic(140);
-        spawnConfetti();
+        if (!is180) {
+          playFanfare(true);
+          haptic(140);
+          spawnConfetti();
+          launchFireworksShow(3);
+        }
         updateHudAll();
         const isMatchWin = p.legsWon >= config.legsToWin;
         state.matchOver = isMatchWin;
-        setTimeout(() => showWinOverlay(p, isMatchWin), 1150);
+        setTimeout(() => showWinOverlay(p, isMatchWin), is180 ? 3300 : 1250);
         return;
       }
 
       if (state.dartsLeft <= 0) {
         state.turnEnded = true;
-        const delay = p.isCpu ? 1050 : 850;
+        const delay = is180 ? 3450 : (p.isCpu ? 1050 : 850);
         setTimeout(() => {
           if (!state || state.legOver || state.matchOver) return;
           if (config.matchType === '2p') {
@@ -1870,12 +2133,106 @@
       };
     }
 
+    function getChannelMetrics() {
+      const padX = Math.max(10, layout.bx - layout.br);
+      const left = padX;
+      const right = layout.w - padX;
+      const width = Math.max(120, right - left);
+      const count = 5;
+      const colW = width / count;
+      const top = layout.throwTop;
+      const bottom = layout.h - 4;
+      return { left, right, width, count, colW, top, bottom, height: Math.max(60, bottom - top) };
+    }
+
+    function getChannelIndexForX(x) {
+      const ch = getChannelMetrics();
+      const idx = Math.floor((x - ch.left) / ch.colW);
+      return clamp(idx, 0, ch.count - 1);
+    }
+
+    function getChannelIndexForAim(nx) {
+      const norm01 = clamp((nx + 0.85) / 1.7, 0, 0.999);
+      return clamp(Math.floor(norm01 * 5), 0, 4);
+    }
+
     function getHandAnchorCanvas() {
+      const ch = getChannelMetrics();
       const aimX = state ? state.aimNx : 0;
+      const t = clamp((aimX + 0.85) / 1.7, 0.08, 0.92);
       return {
-        x: layout.bx + clamp(aimX, -0.8, 0.8) * (layout.w * 0.24),
-        y: layout.h - 48
+        x: ch.left + t * ch.width,
+        y: layout.h - 46
       };
+    }
+
+    function launchFireworksShow(burstCount) {
+      if (!state) return;
+      const palettes = [
+        ['#fef08a', '#f59e0b', '#fbbf24', '#ffffff'],
+        ['#f87171', '#fef08a', '#fb923c', '#ffffff'],
+        ['#60a5fa', '#fef08a', '#38bdf8', '#ffffff'],
+        ['#4ade80', '#fde047', '#a7f3d0', '#ffffff'],
+        ['#fde047', '#f59e0b', '#fef9c3', '#facc15']
+      ];
+      for (let i = 0; i < (burstCount || 7); i++) {
+        const delay = i * 0.28 + Math.random() * 0.12;
+        const startX = layout.w * (0.14 + Math.random() * 0.72);
+        const targetX = clamp(startX + (Math.random() - 0.5) * 70, layout.w * 0.12, layout.w * 0.88);
+        const targetY = layout.h * (0.12 + Math.random() * 0.38);
+        state.fireworks.push({
+          delay,
+          x: startX,
+          y: layout.h + 8,
+          startX,
+          startY: layout.h + 8,
+          targetX,
+          targetY,
+          t: 0,
+          dur: 0.42 + Math.random() * 0.16,
+          colors: palettes[i % palettes.length]
+        });
+      }
+    }
+
+    function burstFirework(x, y, colors) {
+      if (!state) return;
+      const count = 44;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+        const ringSpd = (i % 3 === 0 ? 0.55 : 1.0) * (75 + Math.random() * 145);
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * ringSpd,
+          vy: Math.sin(ang) * ringSpd,
+          size: 2.5 + Math.random() * 3.2,
+          color: colors[i % colors.length],
+          life: 0.75 + Math.random() * 0.65,
+          maxLife: 1.4,
+          gravity: 135,
+          twinkle: true
+        });
+      }
+      state.shake = Math.max(state.shake, 3.5);
+    }
+
+    let gold180Timer = null;
+    function trigger180Celebration() {
+      const ov = document.getElementById('overlay180');
+      ov.classList.remove('active');
+      void ov.offsetWidth; // Restart CSS animation cleanly
+      ov.classList.add('active');
+      if (gold180Timer) clearTimeout(gold180Timer);
+      gold180Timer = setTimeout(() => {
+        ov.classList.remove('active');
+      }, 3350);
+
+      play180Fanfare();
+      haptic(120);
+      setTimeout(() => haptic(90), 260);
+      setTimeout(() => haptic(150), 540);
+      spawnConfetti();
+      launchFireworksShow(8);
     }
 
     function spawnImpactParticles(x, y, hitType, playerIdx) {
@@ -2045,6 +2402,110 @@
       c.closePath();
     }
 
+    function drawThrowingChannels() {
+      if (!state) return;
+      const ch = getChannelMetrics();
+      const p = state.players[state.currentPlayer];
+      const activeIdx = (state.dragging && state.dragMode === 'flick')
+        ? getChannelIndexForX(state.dragCurrX)
+        : getChannelIndexForAim(state.aimNx);
+      state.activeChannel = activeIdx;
+
+      const labels = ['L2', 'L1', '◆ 20', 'R1', 'R2'];
+      const pRgb = p.idx === 0 ? '239, 68, 68' : '59, 130, 246';
+
+      ctx.save();
+      // Recessed throw deck felt tray
+      drawRoundRect(ctx, ch.left, ch.top, ch.width, ch.height, 10);
+      const deckGrad = ctx.createLinearGradient(0, ch.top, 0, ch.bottom);
+      deckGrad.addColorStop(0, 'rgba(17, 32, 25, 0.90)');
+      deckGrad.addColorStop(1, 'rgba(9, 17, 13, 0.95)');
+      ctx.fillStyle = deckGrad;
+      ctx.fill();
+
+      // Highlight the active throwing channel
+      const ax = ch.left + activeIdx * ch.colW;
+      const laneGrad = ctx.createLinearGradient(0, ch.top, 0, ch.bottom);
+      laneGrad.addColorStop(0, `rgba(${pRgb}, 0.28)`);
+      laneGrad.addColorStop(0.55, 'rgba(245, 194, 73, 0.16)');
+      laneGrad.addColorStop(1, `rgba(${pRgb}, 0.08)`);
+      ctx.fillStyle = laneGrad;
+      ctx.fillRect(ax + 1, ch.top + 2, ch.colW - 2, ch.height - 4);
+
+      // Launch flash beam inside thrown channel
+      if (state.channelFlash && state.channelFlash.life > 0) {
+        const fx = ch.left + state.channelFlash.idx * ch.colW;
+        const a = state.channelFlash.life;
+        const flGrad = ctx.createLinearGradient(0, ch.top, 0, ch.bottom);
+        flGrad.addColorStop(0, state.channelFlash.clean ? `rgba(253, 224, 71, ${a * 0.62})` : `rgba(255, 255, 255, ${a * 0.42})`);
+        flGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = flGrad;
+        ctx.fillRect(fx + 1, ch.top + 1, ch.colW - 2, ch.height - 2);
+      }
+
+      // Crisp high-visibility vertical channel dividers
+      for (let i = 1; i < ch.count; i++) {
+        const vx = ch.left + i * ch.colW;
+        const isAdjActive = (i === activeIdx || i === activeIdx + 1);
+        // Dark contrast edge
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(vx, ch.top + 2);
+        ctx.lineTo(vx, ch.bottom - 2);
+        ctx.stroke();
+
+        // Luminous brass/gold vertical channel line
+        ctx.strokeStyle = isAdjActive ? 'rgba(253, 224, 71, 0.92)' : 'rgba(245, 194, 73, 0.52)';
+        ctx.lineWidth = isAdjActive ? 2.2 : 1.6;
+        ctx.beginPath();
+        ctx.moveTo(vx, ch.top + 2);
+        ctx.lineTo(vx, ch.bottom - 2);
+        ctx.stroke();
+      }
+
+      // Outer deck border + bright golden Oche top rail
+      drawRoundRect(ctx, ch.left, ch.top, ch.width, ch.height, 10);
+      ctx.strokeStyle = 'rgba(245, 194, 73, 0.55)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Bright brass Oche line across top of channels
+      ctx.strokeStyle = '#f5c249';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(ch.left + 6, ch.top);
+      ctx.lineTo(ch.right - 6, ch.top);
+      ctx.stroke();
+
+      // Channel labels along top of lanes
+      ctx.font = '900 10px sans-serif';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < ch.count; i++) {
+        const cx = ch.left + (i + 0.5) * ch.colW;
+        const isAct = i === activeIdx;
+        ctx.fillStyle = isAct ? '#fef08a' : 'rgba(245, 194, 73, 0.58)';
+        ctx.fillText(labels[i], cx, ch.top + 14);
+      }
+
+      // Vertical alignment sightline projecting from active channel up to the dartboard crosshair
+      if (!p.isCpu && !state.turnEnded && !state.legOver && !state.flyingDart) {
+        const targetPt = boardNormToCanvas(state.aimNx, state.aimNy);
+        const laneCx = ax + ch.colW * 0.5;
+        ctx.save();
+        ctx.strokeStyle = state.dragging ? 'rgba(253, 224, 71, 0.55)' : 'rgba(245, 194, 73, 0.28)';
+        ctx.lineWidth = state.dragging ? 2 : 1.4;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.moveTo(laneCx, ch.top);
+        ctx.lineTo(targetPt.x, targetPt.y + 14);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
     function drawAimReticleAndLoupe() {
       if (!state || state.turnEnded || state.legOver || state.flyingDart) return;
       const p = state.players[state.currentPlayer];
@@ -2105,18 +2566,19 @@
       }
       ctx.restore();
 
-      // Subtle animated flick-up chevrons when idle in Flick mode
+      // Subtle animated flick-up chevrons inside the ACTIVE throwing channel when idle
       if (config.controlMode === 'flick' && !state.dragging) {
+        const ch = getChannelMetrics();
         const pulse = (performance.now() * 0.0022) % 1;
-        const cx = layout.w * 0.5;
-        const baseY = layout.throwTop + 26;
+        const cx = ch.left + (state.activeChannel + 0.5) * ch.colW;
+        const baseY = ch.top + Math.min(54, ch.height * 0.52);
         ctx.save();
         for (let i = 0; i < 2; i++) {
           const ph = (pulse + i * 0.5) % 1;
-          ctx.strokeStyle = `rgba(245, 194, 73, ${(1 - ph) * 0.42})`;
-          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - ph) * 0.72})`;
+          ctx.lineWidth = 2.4;
           ctx.lineCap = 'round';
-          const cy = baseY - ph * 16;
+          const cy = baseY - ph * 22;
           ctx.beginPath();
           ctx.moveTo(cx - 10, cy + 5);
           ctx.lineTo(cx, cy - 3);
@@ -2169,12 +2631,12 @@
         }
       }
 
-      // Aim-Lock oscillating power meter
+      // Aim-Lock oscillating power meter positioned cleanly below channel labels
       if (config.controlMode === 'lock') {
         const barW = Math.min(220, layout.w * 0.62);
         const barH = 14;
         const bx = (layout.w - barW) * 0.5;
-        const by = layout.throwTop + 4;
+        const by = layout.throwTop + 22;
         ctx.save();
         ctx.fillStyle = 'rgba(10, 18, 14, 0.88)';
         ctx.strokeStyle = '#8b683c';
@@ -2312,16 +2774,8 @@
         drawEmbeddedDart(d);
       });
 
-      // Throw zone subtle rail divider
-      ctx.save();
-      ctx.strokeStyle = 'rgba(245, 194, 73, 0.18)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([5, 6]);
-      ctx.beginPath();
-      ctx.moveTo(22, layout.throwTop);
-      ctx.lineTo(w - 22, layout.throwTop);
-      ctx.stroke();
-      ctx.restore();
+      // Draw 5 high-visibility functional Oche Throwing Channels
+      drawThrowingChannels();
 
       // Aim reticle & gauges
       drawAimReticleAndLoupe();
@@ -2332,7 +2786,41 @@
       // Active flying dart
       drawFlyingDart();
 
-      // Particles
+      // Ascending Firework Rockets (for 180 & Match Win)
+      for (let i = state.fireworks.length - 1; i >= 0; i--) {
+        const fw = state.fireworks[i];
+        if (fw.delay > 0) {
+          fw.delay -= dt;
+          continue;
+        }
+        fw.t += dt;
+        const p = clamp(fw.t / fw.dur, 0, 1);
+        const ease = 1 - Math.pow(1 - p, 2);
+        fw.x = fw.startX + (fw.targetX - fw.startX) * ease;
+        fw.y = fw.startY + (fw.targetY - fw.startY) * ease;
+
+        // Glowing ascending rocket tail
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(fw.x, fw.y);
+        ctx.lineTo(fw.x - (fw.targetX - fw.startX) * 0.06, fw.y + 18);
+        ctx.stroke();
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (p >= 1) {
+          burstFirework(fw.x, fw.y, fw.colors);
+          state.fireworks.splice(i, 1);
+        }
+      }
+
+      // Particles (impacts, confetti, and twinkling firework embers)
       for (let i = state.particles.length - 1; i >= 0; i--) {
         const pt = state.particles[i];
         pt.life -= dt;
@@ -2343,10 +2831,22 @@
         pt.vy += pt.gravity * dt;
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
+        if (pt.twinkle) {
+          pt.vx *= Math.pow(0.28, dt);
+          pt.vy *= Math.pow(0.45, dt);
+        }
         ctx.save();
-        ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+        const alphaBase = clamp(pt.life / pt.maxLife, 0, 1);
+        const tw = pt.twinkle ? (0.55 + 0.45 * Math.sin(performance.now() * 0.04 + i)) : 1;
+        ctx.globalAlpha = alphaBase * tw;
         ctx.fillStyle = pt.color;
-        ctx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
+        if (pt.twinkle) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
+        }
         ctx.restore();
       }
 
@@ -2385,6 +2885,10 @@
         if (state.handThrowTimer > 0) {
           state.handThrowTimer = Math.max(0, state.handThrowTimer - dt);
         }
+        if (state.channelFlash) {
+          state.channelFlash.life = Math.max(0, state.channelFlash.life - dt * 2.6);
+          if (state.channelFlash.life <= 0) state.channelFlash = null;
+        }
         if (config.controlMode === 'lock') {
           state.lockPhase += dt * 3.1;
           state.lockPower = 0.5 + 0.5 * Math.sin(state.lockPhase);
@@ -2406,6 +2910,9 @@
           }
         }
         renderFrame(dt);
+      }
+      if (demoOpen) {
+        renderDemoFrame(ts);
       }
 
       requestAnimationFrame(tick);
@@ -2443,7 +2950,8 @@
         const sway = getCurrentSwayOffset();
         const powerErr = (state.lockPower - 0.5) * 2; // -1..+1 (0 is dead center green sweet spot)
         const verticalOffset = -powerErr * 0.14;
-        const jitter = (Math.random() - 0.5) * 0.028;
+        const jitter = (Math.random() - 0.5) * 0.024;
+        state.channelFlash = { idx: state.activeChannel, life: 1.0, clean: Math.abs(powerErr) <= 0.28 };
         launchDart(state.aimNx + sway.dx + jitter, state.aimNy + sway.dy + verticalOffset);
         return;
       }
@@ -2460,7 +2968,12 @@
         return;
       }
 
-      // Touching in lower throw zone: drag to fine-tune aim, flick upward to throw!
+      // Touching inside the 5 Throwing Channels: align horizontal lane to your chosen channel & prepare flick!
+      const ch = getChannelMetrics();
+      const chNormX = clamp(((pos.x - ch.left) / ch.width) * 1.7 - 0.85, -0.90, 0.90);
+      state.aimNx = chNormX;
+      state.dragStartChannel = getChannelIndexForX(pos.x);
+
       state.dragging = true;
       state.dragMode = 'flick';
       state.dragStartX = pos.x;
@@ -2493,7 +3006,7 @@
       state.dragSamples.push({ x: pos.x, y: pos.y, t: now });
       if (state.dragSamples.length > 10) state.dragSamples.shift();
 
-      // Slow horizontal/vertical drag repositions aim smoothly before flicking!
+      // Sliding slowly across the Throwing Channels aligns horizontal lane & fine-tunes height!
       const elapsed = now - state.dragStartTime;
       const dy = state.dragStartY - pos.y;
       if (dy < 26 || elapsed > 360) {
@@ -2501,14 +3014,15 @@
         const dtMs = Math.max(16, now - s0.t);
         const velY = (s0.y - pos.y) / dtMs;
         if (velY < 0.32) {
-          const dx = pos.x - state.dragStartX;
+          const ch = getChannelMetrics();
+          state.aimNx = clamp(((pos.x - ch.left) / ch.width) * 1.7 - 0.85, -0.90, 0.90);
           const dyMove = pos.y - state.dragStartY;
-          state.aimNx = clamp(state.aimOriginNx + dx / (layout.br * 1.15), -0.92, 0.92);
-          state.aimNy = clamp(state.aimOriginNy + dyMove / (layout.br * 1.35), -0.92, 0.92);
+          state.aimNy = clamp(state.aimOriginNy + dyMove / (layout.br * 1.45), -0.92, 0.92);
           if (velY < 0.14) {
             state.dragStartX = pos.x;
             state.dragStartY = pos.y;
             state.dragStartTime = now;
+            state.dragStartChannel = getChannelIndexForX(pos.x);
             state.aimOriginNx = state.aimNx;
             state.aimOriginNy = state.aimNy;
           }
@@ -2542,19 +3056,26 @@
 
       // Require a genuine upward flick
       if (flickDy >= 40 && speedUp >= 0.28) {
+        const ch = getChannelMetrics();
         const sway = getCurrentSwayOffset();
         // Ideal flick distance ~115px or speed ~0.75 px/ms => sweet spot = 0 vertical error
         const powerScore = clamp((flickDy / 155) * 0.55 + (speedUp / 1.35) * 0.45, 0.15, 1.35);
-        // Sweet spot around 0.68..0.82
         const powerErr = powerScore - 0.72;
-        const vertShift = -powerErr * 0.22; // Underpowered drops low (+y), overpowered flies high (-y)
-        const horizDrift = clamp(flickDx / Math.max(40, flickDy), -0.45, 0.45) * 0.26;
-        const naturalSpreadX = (Math.random() - 0.5) * 0.036;
-        const naturalSpreadY = (Math.random() - 0.5) * 0.036;
+        const vertShift = -powerErr * 0.22;
 
+        // Channel straightness bonus: staying straight inside your throwing channel cuts horizontal drift & jitter!
+        const endChannel = getChannelIndexForX(pos.x);
+        const stayedInChannel = (endChannel === state.dragStartChannel) && (Math.abs(flickDx) < ch.colW * 0.46);
+        const horizDrift = stayedInChannel
+          ? clamp(flickDx / Math.max(60, flickDy), -0.15, 0.15) * 0.12
+          : clamp(flickDx / Math.max(40, flickDy), -0.45, 0.45) * 0.28;
+        const spreadX = (Math.random() - 0.5) * (stayedInChannel ? 0.014 : 0.038);
+        const spreadY = (Math.random() - 0.5) * 0.032;
+
+        state.channelFlash = { idx: state.dragStartChannel, life: 1.0, clean: stayedInChannel };
         launchDart(
-          state.aimNx + sway.dx + horizDrift + naturalSpreadX,
-          state.aimNy + sway.dy + vertShift + naturalSpreadY
+          state.aimNx + sway.dx + horizDrift + spreadX,
+          state.aimNy + sway.dy + vertShift + spreadY
         );
       }
     }
@@ -2713,9 +3234,9 @@
       if (cur.isCpu) {
         hint.textContent = cur.name + ' is lining up a throw...';
       } else if (config.controlMode === 'flick') {
-        hint.textContent = 'Touch board to aim · Flick upward below to throw!';
+        hint.textContent = 'Aim on board · Flick straight up inside a glowing channel!';
       } else {
-        hint.textContent = 'Tap board to lock aim · Tap below on green bar to throw!';
+        hint.textContent = 'Tap board to lock aim · Tap channel when bar hits GREEN!';
       }
     }
 
@@ -2776,8 +3297,345 @@
       }
     }
 
+    // ==================== INTERACTIVE HOW-TO-PLAY DEMO ENGINE ====================
+    let demoTab = 'flick'; // 'flick' | 'lock' | 'rules'
+    let demoStartTs = 0;
+    let demoOpen = false;
+    const demoCanvas = document.getElementById('demoCanvas');
+    const dctx = demoCanvas.getContext('2d');
+
+    function openHelpDemo(initialTab) {
+      if (activeScreen === 'screenGame' && state) state.paused = true;
+      document.getElementById('overlayPause').classList.remove('show');
+      demoTab = initialTab || config.controlMode || 'flick';
+      demoStartTs = performance.now();
+      demoOpen = true;
+      syncDemoTabsUI();
+      document.getElementById('overlayHelp').classList.add('show');
+      resizeDemoCanvas();
+    }
+
+    function syncDemoTabsUI() {
+      document.querySelectorAll('#demoTabs .demo-tab').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === demoTab);
+      });
+      const isVisual = demoTab !== 'rules';
+      document.getElementById('demoVisualPane').style.display = isVisual ? 'block' : 'none';
+      document.getElementById('demoRulesPane').style.display = isVisual ? 'none' : 'block';
+      const btnUse = document.getElementById('btnUseDemoMode');
+      if (isVisual) {
+        btnUse.style.display = 'inline-flex';
+        btnUse.textContent = demoTab === 'flick' ? 'Use Swipe-Flick Mode' : 'Use Aim-Lock Mode';
+      } else {
+        btnUse.style.display = 'none';
+      }
+      if (isVisual) {
+        demoStartTs = performance.now();
+        setTimeout(resizeDemoCanvas, 15);
+      }
+    }
+
+    function resizeDemoCanvas() {
+      if (!demoCanvas) return;
+      const rect = demoCanvas.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      demoCanvas.width = Math.round(rect.width * dpr);
+      demoCanvas.height = Math.round(rect.height * dpr);
+      dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawDemoFinger(c, x, y, pressed, ripple) {
+      c.save();
+      if (ripple > 0) {
+        c.strokeStyle = `rgba(253, 224, 71, ${1 - ripple})`;
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.arc(x, y, 8 + ripple * 20, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.fillStyle = pressed ? 'rgba(253, 224, 71, 0.92)' : 'rgba(255, 255, 255, 0.85)';
+      c.strokeStyle = '#78350f';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(x, y, pressed ? 8.5 : 10, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#fff';
+      c.beginPath();
+      c.arc(x - 2, y - 2, 2.5, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    function renderDemoFrame(ts) {
+      if (!demoOpen || demoTab === 'rules') return;
+      const rect = demoCanvas.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const w = rect.width;
+      const h = rect.height;
+      const elapsed = ((ts - demoStartTs) / 1000) % 6.4;
+
+      dctx.clearRect(0, 0, w, h);
+
+      // Board positioned cleanly in top 60%, 5 Throwing Channels in bottom 36%
+      const br = Math.min(w * 0.25, h * 0.285);
+      const bx = w * 0.5;
+      const by = br + 10;
+      const deckTop = by + br + 10;
+      const deckH = h - deckTop - 6;
+      const deckLeft = bx - br * 1.35;
+      const deckW = br * 2.7;
+      const colW = deckW / 5;
+      const t20x = bx;
+      const t20y = by - br * 0.44;
+      const centerLaneX = deckLeft + 2.5 * colW;
+
+      // Draw Dartboard
+      if (SPRITES.board && SPRITES.board.complete) {
+        dctx.save();
+        dctx.imageSmoothingEnabled = false;
+        dctx.drawImage(SPRITES.board, bx - br, by - br, br * 2, br * 2);
+        dctx.restore();
+      }
+
+      // Draw 5 mini Throwing Channels
+      dctx.save();
+      drawRoundRect(dctx, deckLeft, deckTop, deckW, deckH, 8);
+      dctx.fillStyle = 'rgba(15, 28, 22, 0.92)';
+      dctx.fill();
+
+      // Highlight center channel
+      dctx.fillStyle = 'rgba(239, 68, 68, 0.26)';
+      dctx.fillRect(deckLeft + 2 * colW + 1, deckTop + 1, colW - 2, deckH - 2);
+
+      for (let i = 1; i < 5; i++) {
+        const vx = deckLeft + i * colW;
+        dctx.strokeStyle = (i === 2 || i === 3) ? 'rgba(253, 224, 71, 0.9)' : 'rgba(245, 194, 73, 0.45)';
+        dctx.lineWidth = (i === 2 || i === 3) ? 1.8 : 1.2;
+        dctx.beginPath();
+        dctx.moveTo(vx, deckTop + 1);
+        dctx.lineTo(vx, deckTop + deckH - 1);
+        dctx.stroke();
+      }
+      dctx.strokeStyle = '#f5c249';
+      dctx.lineWidth = 2;
+      dctx.beginPath();
+      dctx.moveTo(deckLeft + 4, deckTop);
+      dctx.lineTo(deckLeft + deckW - 4, deckTop);
+      dctx.stroke();
+
+      // Vertical alignment sightline
+      dctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+      dctx.setLineDash([3, 4]);
+      dctx.lineWidth = 1.3;
+      dctx.beginPath();
+      dctx.moveTo(centerLaneX, deckTop);
+      dctx.lineTo(t20x, t20y + 8);
+      dctx.stroke();
+      dctx.setLineDash([]);
+      dctx.restore();
+
+      const stepEl = document.getElementById('demoStepText');
+
+      if (demoTab === 'flick') {
+        // ---- SWIPE-UP FLICK DEMO ----
+        let aimX = bx + br * 0.25;
+        let aimY = by + br * 0.1;
+        let showDartFly = false;
+        let flyT = 0;
+        let landed = false;
+
+        if (elapsed < 1.5) {
+          // Step 1: Finger glides to Treble 20 on board
+          const p = clamp(elapsed / 1.1, 0, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          aimX = bx + br * 0.35 * (1 - ease);
+          aimY = by + br * 0.15 * (1 - ease) - br * 0.44 * ease;
+          stepEl.textContent = '1. Touch the dartboard to set your aim crosshair (e.g. T20)';
+          drawDemoFinger(dctx, aimX, aimY + 6, true, p > 0.85 ? (elapsed - 1.0) * 2 : 0);
+        } else if (elapsed < 2.8) {
+          // Step 2: Finger enters Center Channel below Oche line
+          aimX = t20x; aimY = t20y;
+          const p = clamp((elapsed - 1.5) / 0.9, 0, 1);
+          const fx = centerLaneX + colW * 1.1 * (1 - p);
+          const fy = deckTop + deckH * 0.78;
+          stepEl.textContent = '2. Place thumb in the glowing channel aligned with your target';
+          drawDemoFinger(dctx, fx, fy, p > 0.55, p > 0.75 ? (p - 0.75) * 4 : 0);
+        } else if (elapsed < 4.2) {
+          // Step 3: Flick straight up inside channel -> Power meter fills to GREEN
+          aimX = t20x; aimY = t20y;
+          const p = clamp((elapsed - 2.8) / 1.05, 0, 1);
+          const startY = deckTop + deckH * 0.84;
+          const currY = startY - p * (deckH * 0.72);
+          stepEl.textContent = '3. Flick straight up inside the channel into the GREEN power zone!';
+
+          // Draw swipe trail inside channel
+          dctx.save();
+          dctx.strokeStyle = p > 0.55 ? '#4ade80' : '#fde047';
+          dctx.lineWidth = 3;
+          dctx.lineCap = 'round';
+          dctx.beginPath();
+          dctx.moveTo(centerLaneX, startY);
+          dctx.lineTo(centerLaneX, currY);
+          dctx.stroke();
+
+          // Right-side vertical power bar
+          const pbx = deckLeft + deckW + 14;
+          const pbh = deckH;
+          dctx.fillStyle = 'rgba(10, 18, 14, 0.9)';
+          dctx.strokeStyle = '#6b4c32';
+          drawRoundRect(dctx, pbx - 6, deckTop, 12, pbh, 6);
+          dctx.fill(); dctx.stroke();
+          dctx.fillStyle = 'rgba(34, 197, 94, 0.45)';
+          dctx.fillRect(pbx - 4, deckTop + pbh * 0.14, 8, pbh * 0.34);
+          const fillH = pbh * (p * 0.74);
+          dctx.fillStyle = p > 0.55 ? '#22c55e' : '#f59e0b';
+          drawRoundRect(dctx, pbx - 3.5, deckTop + pbh - fillH, 7, fillH, 3);
+          dctx.fill();
+          dctx.restore();
+
+          drawDemoFinger(dctx, centerLaneX, currY, true, 0);
+        } else {
+          // Step 4: Dart launches and sticks in T20!
+          aimX = t20x; aimY = t20y;
+          flyT = clamp((elapsed - 4.2) / 0.45, 0, 1);
+          showDartFly = flyT < 1;
+          landed = flyT >= 1;
+          stepEl.textContent = '4. Clean channel flick = pinpoint Treble 20 (+60)!';
+          if (elapsed < 4.75) {
+            const a = 1 - (elapsed - 4.2) / 0.55;
+            dctx.fillStyle = `rgba(253, 224, 71, ${a * 0.5})`;
+            dctx.fillRect(deckLeft + 2 * colW + 1, deckTop + 1, colW - 2, deckH - 2);
+          }
+        }
+
+        // Draw crosshair before landing
+        if (!landed) {
+          dctx.save();
+          dctx.strokeStyle = '#fef08a';
+          dctx.lineWidth = 1.6;
+          dctx.beginPath();
+          dctx.arc(aimX, aimY, 8, 0, Math.PI * 2);
+          dctx.stroke();
+          dctx.restore();
+        }
+
+        if (showDartFly && SPRITES.fly1 && SPRITES.fly1.complete) {
+          const sx = centerLaneX, sy = deckTop + deckH * 0.4;
+          const x = sx + (t20x - sx) * flyT;
+          const y = sy + (t20y - sy) * flyT - Math.sin(flyT * Math.PI) * 28;
+          const sc = 0.6 * (1 - flyT * 0.72);
+          const dw = 60 * sc, dh = dw * (SPRITES.fly1.naturalHeight / SPRITES.fly1.naturalWidth);
+          dctx.drawImage(SPRITES.fly1, x - dw * 0.5, y - dh * 0.2, dw, dh);
+        }
+
+        if (landed) {
+          dctx.save();
+          dctx.fillStyle = '#fde047';
+          dctx.beginPath(); dctx.arc(t20x, t20y, 3.5, 0, Math.PI * 2); dctx.fill();
+          dctx.strokeStyle = '#ef4444'; dctx.lineWidth = 2.4;
+          dctx.beginPath(); dctx.moveTo(t20x, t20y); dctx.lineTo(t20x + 7, t20y + 13); dctx.stroke();
+          dctx.font = '900 14px Georgia, serif';
+          dctx.textAlign = 'center';
+          dctx.fillStyle = '#fef08a';
+          dctx.fillText('T20! +60', t20x, t20y - 12);
+          dctx.restore();
+        }
+      } else {
+        // ---- AIM-LOCK TAP DEMO ----
+        let lockX = t20x, lockY = t20y;
+        let showBar = false;
+        let barVal = 0.5;
+        let showDartFly = false;
+        let flyT = 0;
+        let landed = false;
+
+        if (elapsed < 1.6) {
+          const p = clamp(elapsed / 1.0, 0, 1);
+          lockX = bx - br * 0.3 * (1 - p);
+          lockY = by + br * 0.1 * (1 - p) - br * 0.44 * p;
+          stepEl.textContent = '1. Tap anywhere on the dartboard to lock your target spot';
+          drawDemoFinger(dctx, lockX, lockY + 6, p > 0.7, p > 0.75 ? (elapsed - 0.75) * 1.4 : 0);
+        } else if (elapsed < 3.8) {
+          showBar = true;
+          // Sweep smoothly to hit 0.5 (green center) right at elapsed = 3.8
+          const p = (elapsed - 1.6) / 2.2;
+          barVal = 0.5 + 0.46 * Math.sin(p * Math.PI * 2);
+          stepEl.textContent = '2. Watch the yellow marker sweep toward the GREEN center zone';
+          drawDemoFinger(dctx, centerLaneX, deckTop + deckH * 0.72, false, 0);
+        } else if (elapsed < 4.35) {
+          showBar = true;
+          barVal = 0.5;
+          const rp = clamp((elapsed - 3.8) / 0.55, 0, 1);
+          stepEl.textContent = '3. Tap the glowing channel right when the bar hits GREEN!';
+          drawDemoFinger(dctx, centerLaneX, deckTop + deckH * 0.72, true, rp);
+        } else {
+          flyT = clamp((elapsed - 4.35) / 0.42, 0, 1);
+          showDartFly = flyT < 1;
+          landed = flyT >= 1;
+          stepEl.textContent = '4. Spot-on timing = dead-center Treble 20 (+60)!';
+        }
+
+        if (!landed) {
+          const swayX = showBar ? Math.sin(elapsed * 4) * 5 : 0;
+          dctx.save();
+          dctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          dctx.setLineDash([3, 3]);
+          dctx.beginPath(); dctx.arc(lockX, lockY, 12, 0, Math.PI * 2); dctx.stroke();
+          dctx.setLineDash([]);
+          dctx.strokeStyle = '#fef08a';
+          dctx.lineWidth = 1.6;
+          dctx.beginPath(); dctx.arc(lockX + swayX, lockY, 7, 0, Math.PI * 2); dctx.stroke();
+          dctx.restore();
+        }
+
+        if (showBar) {
+          const bw = deckW * 0.84;
+          const bh = 12;
+          const bxx = bx - bw * 0.5;
+          const byy = deckTop + 12;
+          dctx.save();
+          dctx.fillStyle = 'rgba(10, 18, 14, 0.92)';
+          dctx.strokeStyle = '#8b683c';
+          drawRoundRect(dctx, bxx, byy, bw, bh, 6);
+          dctx.fill(); dctx.stroke();
+          dctx.fillStyle = 'rgba(34, 197, 94, 0.62)';
+          dctx.fillRect(bxx + bw * 0.37, byy + 2, bw * 0.26, bh - 4);
+          const mx = bxx + 5 + barVal * (bw - 10);
+          dctx.fillStyle = '#fef08a';
+          drawRoundRect(dctx, mx - 3.5, byy - 2, 7, bh + 4, 3);
+          dctx.fill();
+          dctx.restore();
+        }
+
+        if (showDartFly && SPRITES.fly1 && SPRITES.fly1.complete) {
+          const sx = centerLaneX, sy = deckTop + deckH * 0.4;
+          const x = sx + (t20x - sx) * flyT;
+          const y = sy + (t20y - sy) * flyT - Math.sin(flyT * Math.PI) * 28;
+          const sc = 0.6 * (1 - flyT * 0.72);
+          const dw = 60 * sc, dh = dw * (SPRITES.fly1.naturalHeight / SPRITES.fly1.naturalWidth);
+          dctx.drawImage(SPRITES.fly1, x - dw * 0.5, y - dh * 0.2, dw, dh);
+        }
+
+        if (landed) {
+          dctx.save();
+          dctx.fillStyle = '#fde047';
+          dctx.beginPath(); dctx.arc(t20x, t20y, 3.5, 0, Math.PI * 2); dctx.fill();
+          dctx.strokeStyle = '#ef4444'; dctx.lineWidth = 2.4;
+          dctx.beginPath(); dctx.moveTo(t20x, t20y); dctx.lineTo(t20x + 7, t20y + 13); dctx.stroke();
+          dctx.font = '900 14px Georgia, serif';
+          dctx.textAlign = 'center';
+          dctx.fillStyle = '#fef08a';
+          dctx.fillText('T20! +60', t20x, t20y - 12);
+          dctx.restore();
+        }
+      }
+    }
+
     function hideAllOverlays() {
       document.querySelectorAll('.overlay').forEach((o) => o.classList.remove('show'));
+      demoOpen = false;
       if (state) state.paused = false;
     }
 
@@ -2845,7 +3703,29 @@
     });
 
     document.getElementById('btnHowTo').addEventListener('click', () => {
-      document.getElementById('overlayHelp').classList.add('show');
+      openHelpDemo('flick');
+    });
+    document.getElementById('btnGameDemo').addEventListener('click', () => {
+      openHelpDemo(config.controlMode);
+    });
+    document.getElementById('btnPauseDemo').addEventListener('click', () => {
+      openHelpDemo(config.controlMode);
+    });
+    document.getElementById('demoTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.demo-tab');
+      if (!btn) return;
+      demoTab = btn.dataset.tab;
+      syncDemoTabsUI();
+    });
+    document.getElementById('btnUseDemoMode').addEventListener('click', () => {
+      if (demoTab === 'flick' || demoTab === 'lock') {
+        config.controlMode = demoTab;
+        document.querySelectorAll('#grpControl .seg-btn').forEach((b) => {
+          b.classList.toggle('selected', b.dataset.val === config.controlMode);
+        });
+        if (state) updateHudAll();
+      }
+      hideAllOverlays();
     });
     document.getElementById('btnCloseHelp').addEventListener('click', hideAllOverlays);
 
@@ -2939,7 +3819,10 @@
       return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (demoOpen) resizeDemoCanvas();
+    });
     resizeCanvas();
     requestAnimationFrame(tick);
   })();
