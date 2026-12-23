@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pub Darts Pro</title>
+  <style>
+    :root {
+      --bg-dark: #120d0a;
+      --wood-1: #23160f;
+      --wood-2: #170e09;
+      --chalk-bg: #13221c;
+      --chalk-border: #6b4c32;
+      --gold: #f5c249;
+      --gold-dim: #b68a2c;
+      --p1: #ef4444;
+      --p1-glow: rgba(239, 68, 68, 0.45);
+      --p2: #3b82f6;
+      --p2-glow: rgba(59, 130, 246, 0.45);
+      --cream: #f6eedc;
+      --muted: #a6957e;
+      --emerald: #1f6f4a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--cream);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      touch-action: none;
+    }
+
+    .pixel {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Wood pub wall texture */
+    .pub-bg {
+      background:
+        radial-gradient(ellipse 85% 48% at 50% 18%, rgba(255, 210, 128, 0.17) 0%, rgba(255, 180, 90, 0.04) 48%, rgba(0, 0, 0, 0) 76%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 42px),
+        linear-gradient(180deg, #24160e 0%, #170e0a 52%, #0e0906 100%);
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= TITLE SCREEN ================= */
+    #screenTitle {
+      align-items: center;
+      justify-content: space-between;
+      padding: max(22px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      text-align: center;
+    }
+
+    .spotlight-cone {
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130vw;
+      height: 55vh;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255, 224, 150, 0.25) 0%, rgba(255, 195, 100, 0.07) 45%, transparent 74%);
+      pointer-events: none;
+    }
+
+    .pub-sign {
+      position: relative;
+      z-index: 2;
+      margin-top: 6px;
+      padding: 12px 24px 10px;
+      background: linear-gradient(180deg, #1b2f26 0%, #101f19 100%);
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      box-shadow: 0 6px 0 #4a3110, 0 14px 32px rgba(0, 0, 0, 0.72), inset 0 0 0 2px rgba(245, 194, 73, 0.22);
+    }
+
+    .pub-sign-est {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 3.4px;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .pub-sign-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(30px, 8.5vw, 44px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1.04;
+      color: var(--cream);
+      text-shadow: 0 3px 0 #5b1812, 0 0 18px rgba(245, 194, 73, 0.35);
+      margin: 2px 0;
+    }
+
+    .pub-sign-sub {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: #a7f3d0;
+      text-transform: uppercase;
+    }
+
+    .title-showcase {
+      position: relative;
+      z-index: 2;
+      width: min(72vw, 290px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .title-board-glow {
+      position: absolute;
+      inset: -12%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 194, 73, 0.22) 0%, rgba(239, 68, 68, 0.06) 52%, transparent 72%);
+      animation: pulseGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { transform: scale(0.95); opacity: 0.75; }
+      to { transform: scale(1.04); opacity: 1; }
+    }
+
+    .title-board {
+      width: 92%;
+      height: 92%;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.85));
+      position: relative;
+      z-index: 2;
+    }
+
+    .title-dart-l, .title-dart-r {
+      position: absolute;
+      width: 42%;
+      z-index: 3;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.75));
+      pointer-events: none;
+    }
+
+    .title-dart-l {
+      left: -14%;
+      bottom: -4%;
+      transform: rotate(-10deg);
+      animation: floatDartL 3.2s ease-in-out infinite alternate;
+    }
+
+    .title-dart-r {
+      right: -14%;
+      bottom: -4%;
+      transform: scaleX(-1) rotate(-10deg);
+      animation: floatDartR 3.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatDartL {
+      from { transform: rotate(-12deg) translateY(0); }
+      to { transform: rotate(-7deg) translateY(-6px); }
+    }
+    @keyframes floatDartR {
+      from { transform: scaleX(-1) rotate(-12deg) translateY(0); }
+      to { transform: scaleX(-1) rotate(-7deg) translateY(-6px); }
+    }
+
+    .title-actions {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 350px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+    }
+    .btn:active {
+      transform: translateY(2px) scale(0.985);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      color: #fff;
+      padding: 15px 18px;
+      font-size: 16px;
+      border: 2px solid #fca5a5;
+      box-shadow: 0 5px 0 #580f0f, 0 10px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #f5c249 0%, #c68b18 100%);
+      color: #1c1206;
+      padding: 13px 16px;
+      font-size: 14px;
+      border: 2px solid #fef08a;
+      box-shadow: 0 4px 0 #6e4a0a, 0 8px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-chalk {
+      background: linear-gradient(180deg, #1b3127 0%, #11211a 100%);
+      color: var(--cream);
+      padding: 12px 14px;
+      font-size: 13px;
+      border: 2px solid #4c6c5d;
+      box-shadow: 0 4px 0 #09130f;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .version-note {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+    }
+
+    /* ================= SETUP SCREEN ================= */
+    #screenSetup {
+      padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(24, 38, 31, 0.92);
+      color: var(--cream);
+      border: 1.5px solid #4f6c5f;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .screen-heading {
+      font-family: Georgia, serif;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    .setup-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      touch-action: pan-y;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 36, 29, 0.96) 0%, rgba(15, 25, 20, 0.98) 100%);
+      border: 2px solid #4f3924;
+      border-radius: 14px;
+      padding: 11px 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 232, 180, 0.08);
+    }
+
+    .card-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .seg-group {
+      display: grid;
+      gap: 7px;
+    }
+    .seg-2 { grid-template-columns: 1fr 1fr; }
+    .seg-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .seg-4 { grid-template-columns: 1fr 1fr; }
+
+    .seg-btn {
+      background: rgba(10, 17, 14, 0.85);
+      border: 1.5px solid #354b40;
+      color: #c8bfa9;
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+    .seg-btn small {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.72;
+      margin-top: 2px;
+    }
+    .seg-btn.selected {
+      background: linear-gradient(180deg, #991b1b 0%, #6b1111 100%);
+      border-color: var(--gold);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(245, 194, 73, 0.35), 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .player-input-box {
+      background: rgba(10, 17, 14, 0.82);
+      border-radius: 10px;
+      padding: 8px;
+      border: 1.5px solid #354b40;
+    }
+    .player-input-box.p1 { border-color: rgba(239, 68, 68, 0.6); }
+    .player-input-box.p2 { border-color: rgba(59, 130, 246, 0.6); }
+
+    .p-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .p-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .p-dot.p1 { background: var(--p1); box-shadow: 0 0 8px var(--p1); }
+    .p-dot.p2 { background: var(--p2); box-shadow: 0 0 8px var(--p2); }
+
+    .p-mini-dart {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      margin-left: auto;
+    }
+
+    .name-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      color: #fff;
+      padding: 7px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .name-input:focus {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .setup-footer {
+      flex-shrink: 0;
+      padding-top: 8px;
+    }
+
+    /* ================= GAME SCREEN ================= */
+    #screenGame {
+      padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+      justify-content: space-between;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-bottom: 6px;
+    }
+
+    .mode-pill {
+      background: rgba(20, 34, 27, 0.94);
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      color: var(--gold);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hud-tools {
+      display: flex;
+      gap: 5px;
+    }
+
+    .hud-chip {
+      background: rgba(20, 34, 27, 0.94);
+      color: var(--cream);
+      border: 1.5px solid #486357;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hud-chip.active {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Chalkboard 2P Scoreboard */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .p-card {
+      position: relative;
+      background: linear-gradient(180deg, #16271f 0%, #0f1b15 100%);
+      border: 2px solid #35473e;
+      border-radius: 12px;
+      padding: 7px 9px 6px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .p-card.active.p1 {
+      border-color: var(--p1);
+      box-shadow: 0 0 14px var(--p1-glow), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .p-card.active.p2 {
+      border-color: var(--p2);
+      box-shadow: 0 0 14px var(--p2-glow), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .p-card.inactive {
+      opacity: 0.68;
+    }
+
+    .p-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .p-name {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legs-pips {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .leg-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-dim);
+      background: transparent;
+    }
+    .leg-pip.won {
+      background: var(--gold);
+      border-color: #fef08a;
+      box-shadow: 0 0 6px rgba(245, 194, 73, 0.8);
+    }
+
+    .p-score-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .p-score {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: clamp(26px, 7.5vw, 34px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--cream);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .p-meta {
+      font-size: 10px;
+      font-weight: 700;
+      color: #a7c4b5;
+      text-align: right;
+      line-height: 1.25;
+    }
+
+    .checkout-strip {
+      margin-top: 5px;
+      background: rgba(245, 194, 73, 0.14);
+      border: 1px solid rgba(245, 194, 73, 0.45);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde68a;
+      text-align: center;
+      flex-shrink: 0;
+      display: none;
+    }
+    .checkout-strip.show { display: block; }
+
+    /* Cricket compact board */
+    .cricket-bar {
+      display: none;
+      margin-top: 5px;
+      background: rgba(14, 25, 20, 0.94);
+      border: 1.5px solid #493827;
+      border-radius: 10px;
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+    .cricket-bar.show { display: block; }
+
+    .cricket-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+    }
+
+    .ck-col {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 6px;
+      padding: 2px 1px;
+    }
+    .ck-col.dead {
+      opacity: 0.38;
+    }
+    .ck-num {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .ck-marks {
+      display: flex;
+      justify-content: space-around;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+    .ck-m1 { color: #f87171; }
+    .ck-m2 { color: #60a5fa; }
+
+    /* Center Dartboard Arena Canvas */
+    .arena-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Callout toast */
+    .callout-banner {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      background: linear-gradient(180deg, rgba(18, 28, 23, 0.96), rgba(10, 16, 13, 0.98));
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-family: Georgia, serif;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--gold);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.2, 1.3, 0.4, 1);
+      z-index: 15;
+      white-space: nowrap;
+    }
+    .callout-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .callout-banner.bust {
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+    .callout-banner.mega {
+      border-color: #fde047;
+      color: #fef08a;
+      font-size: 22px;
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.65), 0 8px 24px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Bottom Turn Strip */
+    .turn-footer {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 2px;
+    }
+
+    .darts-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(16, 26, 21, 0.92);
+      border: 1.5px solid #443525;
+      border-radius: 11px;
+      padding: 5px 10px;
+    }
+
+    .dart-slots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dart-slot {
+      min-width: 52px;
+      text-align: center;
+      padding: 4px 6px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #7d8f85;
+    }
+    .dart-slot.filled {
+      background: rgba(245, 194, 73, 0.14);
+      border-color: var(--gold-dim);
+      color: var(--cream);
+    }
+    .dart-slot.treble {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #f87171;
+      color: #fef2f2;
+    }
+    .dart-slot.double {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: #4ade80;
+      color: #f0fdf4;
+    }
+    .dart-slot.bull {
+      background: rgba(245, 194, 73, 0.3);
+      border-color: var(--gold);
+      color: #fef08a;
+    }
+
+    .turn-total {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+    }
+
+    .control-hint {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #b7a58e;
+      letter-spacing: 0.4px;
+      min-height: 15px;
+    }
+
+    /* ================= OVERLAYS / MODALS ================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 7, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 350px;
+      background: linear-gradient(180deg, #1b2d24 0%, #101c16 100%);
+      border: 2.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
+      animation: popIn 0.2s cubic-bezier(0.2, 1.25, 0.4, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      font-family: Georgia, serif;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 0 0 6px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: #d3c6b2;
+      margin: 0 0 14px;
+      line-height: 1.4;
+    }
+
+    .turn-summary-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0 16px;
+      text-align: left;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .stat-box h4 {
+      margin: 0 0 5px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-line {
+      font-size: 11px;
+      color: #cbbfa9;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+    }
+    .stat-line strong {
+      color: #fff;
+    }
+
+    .help-list {
+      text-align: left;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #e4dac8;
+      margin: 8px 0 14px;
+      padding-left: 16px;
+    }
+    .help-list li {
+      margin-bottom: 7px;
+    }
+    .help-list strong {
+      color: var(--gold);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+  </style>
+</head>
+<body class="pub-bg">
+
+  <!-- ================= TITLE SCREEN ================= -->
+  <section id="screenTitle" class="screen active">
+    <div class="spotlight-cone"></div>
+
+    <div class="pub-sign">
+      <div class="pub-sign-est">The Crown &amp; Oche</div>
+      <div class="pub-sign-title">PUB DARTS PRO</div>
+      <div class="pub-sign-sub">2-Player Pass &amp; Play · 501 · Cricket · Clock</div>
+    </div>
+
+    <div class="title-showcase">
+      <div class="title-board-glow"></div>
+      <img src="sprites/dartboard.png" alt="Dartboard" class="title-board pixel" />
+      <img src="sprites/darts_trio_p1.png" alt="Red Darts" class="title-dart-l pixel" />
+      <img src="sprites/darts_trio_p2.png" alt="Blue Darts" class="title-dart-r pixel" />
+    </div>
+
+    <div class="title-actions">
+      <button class="btn btn-primary" id="btnQuick2P">Quick 2-Player 501</button>
+      <button class="btn btn-gold" id="btnOpenSetup">Match Setup &amp; Modes</button>
+      <div class="btn-row">
+        <button class="btn btn-chalk" id="btnVsCpu">1P vs CPU</button>
+        <button class="btn btn-chalk" id="btnHowTo">How to Play</button>
+      </div>
+    </div>
+
+    <div class="version-note">Offline Android Edition · v1.0</div>
+  </section>
+
+  <!-- ================= MATCH SETUP SCREEN ================= -->
+  <section id="screenSetup" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" id="btnSetupBack">← Back</button>
+      <div class="screen-heading">Match Setup</div>
+      <div style="width:62px"></div>
+    </div>
+
+    <div class="setup-scroll">
+      <div class="card">
+        <div class="card-label">Players</div>
+        <div class="seg-group seg-2" id="grpMatchType">
+          <button class="seg-btn selected" data-val="2p">2P Pass &amp; Play<small>Same Phone</small></button>
+          <button class="seg-btn" data-val="cpu">1P vs CPU<small>Solo Challenge</small></button>
+        </div>
+
+        <div id="cpuDiffWrap" style="margin-top:8px; display:none;">
+          <div class="card-label" style="margin-bottom:5px;">CPU Skill</div>
+          <div class="seg-group seg-3" id="grpCpuDiff">
+            <button class="seg-btn" data-val="easy">Pub Novice</button>
+            <button class="seg-btn selected" data-val="medium">League Pro</button>
+            <button class="seg-btn" data-val="hard">Champion</button>
+          </div>
+        </div>
+
+        <div class="players-grid" style="margin-top:10px;">
+          <div class="player-input-box p1">
+            <div class="p-badge-row">
+              <span class="p-dot p1"></span>
+              <span>Player 1</span>
+              <img src="sprites/dart_flying_p1.png" class="p-mini-dart pixel" alt="" />
+            </div>
+            <input type="text" id="inputP1" class="name-input" value="Player 1" maxlength="12" />
+          </div>
+          <div class="player-input-box p2">
+            <div class="p-badge-row">
+              <span class="p-dot p2"></span>
+              <span id="p2BoxLabel">Player 2</span>
+              <img src="sprites/dart_flying_p2.png" class="p-mini-dart pixel" alt="" />
+            </div>
+            <input type="text" id="inputP2" class="name-input" value="Player 2" maxlength="12" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Game Mode</div>
+        <div class="seg-group seg-4" id="grpGameMode">
+          <button class="seg-btn selected" data-val="501">501 Classic<small>Countdown to 0</small></button>
+          <button class="seg-btn" data-val="301">301 Sprint<small>Fast Countdown</small></button>
+          <button class="seg-btn" data-val="cricket">Cricket<small>15–20 &amp; Bull</small></button>
+          <button class="seg-btn" data-val="clock">Around Clock<small>1 to 20 + Bull</small></button>
+        </div>
+      </div>
+
+      <div class="card" id="cardCheckout">
+        <div class="card-label">Checkout Rule &amp; Legs</div>
+        <div class="seg-group seg-2" id="grpOutRule">
+          <button class="seg-btn selected" data-val="straight">Straight Out<small>Any exact zero</small></button>
+          <button class="seg-btn" data-val="double">Double Out<small>Finish on Double/Bull</small></button>
+        </div>
+        <div class="seg-group seg-3" id="grpLegs" style="margin-top:8px;">
+          <button class="seg-btn selected" data-val="1">1 Leg</button>
+          <button class="seg-btn" data-val="2">First to 2</button>
+          <button class="seg-btn" data-val="3">First to 3</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Throw Control Style</div>
+        <div class="seg-group seg-2" id="grpControl">
+          <button class="seg-btn selected" data-val="flick">Swipe-Up Flick<small>Drag aim + flick up</small></button>
+          <button class="seg-btn" data-val="lock">Aim-Lock Tap<small>Pick spot + timing tap</small></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-footer">
+      <button class="btn btn-primary" style="width:100%;" id="btnStartMatch">Step Up to the Oche →</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <section id="screenGame" class="screen">
+    <div class="hud-top">
+      <button class="hud-chip" id="btnGameMenu">☰ Menu</button>
+      <div class="mode-pill" id="hudModePill">501 · STRAIGHT OUT</div>
+      <div class="hud-tools">
+        <button class="hud-chip active" id="btnToggleCtrl" title="Switch Throw Mode">FLICK</button>
+        <button class="hud-chip" id="btnToggleSound" title="Mute / Unmute">🔊</button>
+      </div>
+    </div>
+
+    <!-- 2P Scoreboard -->
+    <div class="scoreboard">
+      <div class="p-card p1 active" id="cardP1">
+        <div class="p-card-top">
+          <div class="p-name"><span class="p-dot p1"></span><span id="nameP1">Player 1</span></div>
+          <div class="legs-pips" id="legsP1"></div>
+        </div>
+        <div class="p-score-row">
+          <div class="p-score" id="scoreP1">501</div>
+          <div class="p-meta" id="metaP1">AVG 0.0<br/>3 DARTS</div>
+        </div>
+      </div>
+
+      <div class="p-card p2 inactive" id="cardP2">
+        <div class="p-card-top">
+          <div class="p-name"><span class="p-dot p2"></span><span id="nameP2">Player 2</span></div>
+          <div class="legs-pips" id="legsP2"></div>
+        </div>
+        <div class="p-score-row">
+          <div class="p-score" id="scoreP2">501</div>
+          <div class="p-meta" id="metaP2">AVG 0.0<br/>WAITING</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Checkout / Target Hint -->
+    <div class="checkout-strip" id="checkoutStrip"></div>
+
+    <!-- Cricket Chalkboard Bar -->
+    <div class="cricket-bar" id="cricketBar">
+      <div class="cricket-grid" id="cricketGrid"></div>
+    </div>
+
+    <!-- Dartboard & Throwing Canvas -->
+    <div class="arena-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div class="callout-banner" id="calloutBanner">TREBLE 20!</div>
+    </div>
+
+    <!-- Bottom Turn Info -->
+    <div class="turn-footer">
+      <div class="darts-strip">
+        <div class="dart-slots">
+          <div class="dart-slot" id="slot0">—</div>
+          <div class="dart-slot" id="slot1">—</div>
+          <div class="dart-slot" id="slot2">—</div>
+        </div>
+        <div class="turn-total" id="turnTotal">TURN: 0</div>
+      </div>
+      <div class="control-hint" id="controlHint">Hold &amp; drag to aim · Flick upward to throw!</div>
+    </div>
+  </section>
+
+  <!-- ================= PASS PHONE / TURN HANDOFF OVERLAY ================= -->
+  <div class="overlay" id="overlayTurn">
+    <div class="modal">
+      <div class="modal-title" id="turnModalTitle">Turn Complete!</div>
+      <p class="modal-sub" id="turnModalSub">Pass the phone to Player 2</p>
+      <div class="turn-summary-pills" id="turnModalPills"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btnNextTurn">Ready — Step to Oche</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LEG / MATCH VICTORY OVERLAY ================= -->
+  <div class="overlay" id="overlayWin">
+    <div class="modal">
+      <div class="modal-title" id="winTitle">GAME SHOT!</div>
+      <p class="modal-sub" id="winSub">Player 1 wins the match!</p>
+      <div class="stat-grid" id="winStats"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btnWinPrimary">Rematch</button>
+        <button class="btn btn-chalk" id="btnWinSetup">Change Mode / Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PAUSE / MENU OVERLAY ================= -->
+  <div class="overlay" id="overlayPause">
+    <div class="modal">
+      <div class="modal-title">Match Paused</div>
+      <p class="modal-sub">Switch throw styles anytime or restart the leg.</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btnResume">Resume Match</button>
+        <button class="btn btn-gold" id="btnRestartLeg">Restart Match</button>
+        <button class="btn btn-chalk" id="btnQuitTitle">Quit to Title</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HOW TO PLAY OVERLAY ================= -->
+  <div class="overlay" id="overlayHelp">
+    <div class="modal">
+      <div class="modal-title">How to Play</div>
+      <ul class="help-list">
+        <li><strong>Swipe-Up Flick Mode:</strong> Touch &amp; drag in the lower half to move the crosshair onto your target, then flick straight upward! Aim for the green power sweet spot.</li>
+        <li><strong>Aim-Lock Tap Mode:</strong> Tap or drag directly on the dartboard to set your target, watch the swaying reticle &amp; power bar, then tap the bottom zone to release.</li>
+        <li><strong>501 / 301:</strong> Count down from 501 or 301 to exactly 0. In <em>Double Out</em>, your winning dart must land on a Double ring or Bullseye (50).</li>
+        <li><strong>Cricket:</strong> Hit 15–20 and Bull 3 times to close each number. Extra hits score points until your opponent closes it too.</li>
+        <li><strong>Around the Clock:</strong> Hit 1 through 20 in order, then finish on either Bull!</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn btn-gold" id="btnCloseHelp">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ==================== CONSTANTS & CALIBRATED BOARD GEOMETRY ====================
+    // Exact sector order clockwise starting from 12 o'clock (top)
+    const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+    const CRICKET_TARGETS = [20, 19, 18, 17, 16, 15, 25];
+
+    // Normalized radii calibrated directly against sprites/dartboard.png (344x344, center 172,172)
+    const RING = {
+      INNER_BULL: 0.039,
+      OUTER_BULL: 0.092,
+      TREBLE_IN:  0.413,
+      TREBLE_OUT: 0.464,
+      DOUBLE_IN:  0.683,
+      DOUBLE_OUT: 0.737,
+      BOARD_EDGE: 0.975
+    };
+
+    // Standard high checkout hints (Double Out)
+    const CHECKOUTS = {
+      170: 'T20 · T20 · BULL', 167: 'T20 · T19 · BULL', 164: 'T20 · T18 · BULL',
+      161: 'T20 · T17 · BULL', 160: 'T20 · T20 · D20', 158: 'T20 · T20 · D19',
+      157: 'T20 · T19 · D20', 156: 'T20 · T20 · D18', 155: 'T20 · T19 · D19',
+      154: 'T20 · T18 · D20', 153: 'T20 · T19 · D18', 152: 'T20 · T20 · D16',
+      151: 'T20 · T17 · D20', 150: 'T20 · T18 · D18', 149: 'T20 · T19 · D16',
+      148: 'T20 · T16 · D20', 147: 'T20 · T17 · D18', 146: 'T20 · T18 · D16',
+      145: 'T20 · T15 · D20', 144: 'T20 · T20 · D12', 143: 'T20 · T17 · D16',
+      142: 'T20 · T14 · D20', 141: 'T20 · T19 · D12', 140: 'T20 · T20 · D10',
+      138: 'T20 · T18 · D12', 136: 'T20 · T20 · D8',  132: 'BULL · BULL · D16',
+      130: 'T20 · T20 · D5',  128: 'T18 · T14 · D16', 126: 'T19 · 19 · BULL',
+      124: 'T20 · T16 · D8',  121: 'T20 · T11 · D14', 120: 'T20 · 20 · D20',
+      116: 'T20 · 16 · D20',  110: 'T20 · 18 · D16',  107: 'T19 · 18 · D16',
+      104: 'T18 · 18 · D16',  101: 'T20 · 9 · D16',   100: 'T20 · D20',
+      98:  'T20 · D19',       96:  'T20 · D18',       92:  'T20 · D16',
+      90:  'T18 · D18',       88:  'T16 · D20',       86:  'T18 · D16',
+      84:  'T20 · D12',       82:  'BULL · D16',      80:  'T20 · D10',
+      78:  'T18 · D12',       76:  'T20 · D8',        74:  'T14 · D16',
+      72:  'T16 · D12',       70:  'T18 · D8',        68:  'T20 · D4',
+      66:  'T10 · D18',       64:  'T16 · D8',        62:  'T10 · D16',
+      60:  '20 · D20',        58:  '18 · D20',        56:  '16 · D20',
+      54:  '14 · D20',        52:  '20 · D16',        50:  'BULL',
+      48:  '16 · D16',        46:  '14 · D16',        44:  '12 · D16',
+      42:  '10 · D16',        40:  'D20',             38:  'D19',
+      36:  'D18',             34:  'D17',             32:  'D16',
+      30:  'D15',             28:  'D14',             26:  'D13',
+      24:  'D12',             22:  'D11',             20:  'D10',
+      18:  'D9',              16:  'D8',              14:  'D7',
+      12:  'D6',              10:  'D5',              8:   'D4',
+      6:   'D3',              4:   'D2',              2:   'D1'
+    };
+
+    // ==================== SPRITE LOADER ====================
+    const SPRITES = {};
+    const SPRITE_FILES = {
+      board: 'sprites/dartboard.png',
+      handAim1: 'sprites/hand_aim_p1.png',
+      handAim2: 'sprites/hand_aim_p2.png',
+      handThrow1: 'sprites/hand_throw_p1.png',
+      handThrow2: 'sprites/hand_throw_p2.png',
+      fly1: 'sprites/dart_flying_p1.png',
+      fly2: 'sprites/dart_flying_p2.png',
+      trio1: 'sprites/darts_trio_p1.png',
+      trio2: 'sprites/darts_trio_p2.png'
+    };
+    Object.keys(SPRITE_FILES).forEach((k) => {
+      const img = new Image();
+      img.src = SPRITE_FILES[k];
+      SPRITES[k] = img;
+    });
+
+    // ==================== AUDIO & HAPTICS ENGINE ====================
+    let audioCtx = null;
+    let soundMuted = false;
+
+    function ensureAudio() {
+      if (soundMuted) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function haptic(ms) {
+      try {
+        if (window.AndroidHaptics && window.AndroidHaptics.vibrate) {
+          window.AndroidHaptics.vibrate(ms);
+        } else if (navigator.vibrate) {
+          navigator.vibrate(ms);
+        }
+      } catch (_) {}
+    }
+
+    function playWhoosh() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const dur = 0.14;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / data.length) * Math.PI);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(650, now);
+      filter.frequency.exponentialRampToValueAtTime(1600, now + dur);
+      filter.Q.value = 1.8;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start(now);
+    }
+
+    function playThud(hitType) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (hitType === 'miss') {
+        // Metallic wire / wall knock
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.09);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+        return;
+      }
+
+      // Authentic sisal bristle dartboard thud
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(hitType === 'bull' ? 160 : 125, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.085);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.45, now);
+      og.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.connect(og).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+
+      // Short crisp sisal fiber transient
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.045), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.28));
+      }
+      const nsrc = ctx.createBufferSource();
+      nsrc.buffer = buf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 900;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.32, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      nsrc.connect(lp).connect(ng).connect(ctx.destination);
+      nsrc.start(now);
+
+      // Bright chime for treble/double/bull
+      if (hitType === 'treble' || hitType === 'double' || hitType === 'bull') {
+        const chime = ctx.createOscillator();
+        chime.type = 'triangle';
+        const freq = hitType === 'bull' ? 880 : (hitType === 'treble' ? 660 : 523.25);
+        chime.frequency.setValueAtTime(freq, now + 0.02);
+        if (hitType === 'bull') {
+          chime.frequency.setValueAtTime(1174.66, now + 0.09);
+        }
+        const cg = ctx.createGain();
+        cg.gain.setValueAtTime(0.16, now + 0.02);
+        cg.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        chime.connect(cg).connect(ctx.destination);
+        chime.start(now + 0.02);
+        chime.stop(now + 0.3);
+      }
+    }
+
+    function playBustSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [220, 165].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, now + idx * 0.14);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 600;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.16, now + idx * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.22);
+        osc.connect(lp).connect(g).connect(ctx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.24);
+      });
+    }
+
+    function playFanfare(mega) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = mega ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [440, 554.37, 659.25, 880];
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.08);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.18, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.42);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.45);
+      });
+
+      // Warm pub crowd cheer noise swell
+      if (mega) {
+        const dur = 0.9;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) {
+          const env = Math.sin((i / d.length) * Math.PI);
+          d[i] = (Math.random() * 2 - 1) * env * 0.6;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1100;
+        bp.Q.value = 0.8;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.14, now);
+        src.connect(bp).connect(g).connect(ctx.destination);
+        src.start(now);
+      }
+    }
+
+    // ==================== CONFIG & GAME STATE ====================
+    const config = {
+      matchType: '2p',       // '2p' | 'cpu'
+      cpuDiff: 'medium',     // 'easy' | 'medium' | 'hard'
+      gameMode: '501',       // '501' | '301' | 'cricket' | 'clock'
+      outRule: 'straight',   // 'straight' | 'double'
+      legsToWin: 1,          // 1 | 2 | 3
+      controlMode: 'flick',  // 'flick' | 'lock'
+      p1Name: 'Player 1',
+      p2Name: 'Player 2'
+    };
+
+    let state = null;
+    let activeScreen = 'screenTitle';
+    let cpuTimers = [];
+
+    function clearCpuTimers() {
+      cpuTimers.forEach((id) => clearTimeout(id));
+      cpuTimers = [];
+    }
+
+    function createPlayer(idx, name, isCpu) {
+      return {
+        idx,
+        name: name || (idx === 0 ? 'Player 1' : (isCpu ? 'CPU' : 'Player 2')),
+        isCpu,
+        legsWon: 0,
+        score: (config.gameMode === '501') ? 501 : (config.gameMode === '301' ? 301 : 0),
+        cricket: { 20: 0, 19: 0, 18: 0, 17: 0, 16: 0, 15: 0, 25: 0 },
+        clockTarget: 1, // 1..20 then 25 (Bull)
+        // Match stats
+        dartsThrown: 0,
+        totalPoints: 0,
+        highestTurn: 0,
+        bulls: 0,
+        tons: 0
+      };
+    }
+
+    function resetLegPlayers(players) {
+      players.forEach((p) => {
+        p.score = (config.gameMode === '501') ? 501 : (config.gameMode === '301' ? 301 : 0);
+        p.cricket = { 20: 0, 19: 0, 18: 0, 17: 0, 16: 0, 15: 0, 25: 0 };
+        p.clockTarget = 1;
+      });
+    }
+
+    function initMatch() {
+      clearCpuTimers();
+      const p1Name = (document.getElementById('inputP1').value || '').trim() || 'Player 1';
+      let p2Name = (document.getElementById('inputP2').value || '').trim();
+      if (config.matchType === 'cpu') {
+        p2Name = config.cpuDiff === 'easy' ? 'CPU Novice' : (config.cpuDiff === 'hard' ? 'CPU Champ' : 'CPU Pro');
+      } else if (!p2Name) {
+        p2Name = 'Player 2';
+      }
+      config.p1Name = p1Name;
+      config.p2Name = p2Name;
+
+      const players = [
+        createPlayer(0, p1Name, false),
+        createPlayer(1, p2Name, config.matchType === 'cpu')
+      ];
+
+      state = {
+        players,
+        currentPlayer: 0,
+        legStarter: 0,
+        dartsLeft: 3,
+        turnStartScore: players[0].score,
+        turnHits: [],       // [{label, points, mult, num, hitType}]
+        turnTotal: 0,
+        turnEnded: false,
+        matchOver: false,
+        legOver: false,
+        paused: false,
+        embeddedDarts: [],  // [{nx, ny, playerIdx, wobble, seed}]
+        flyingDart: null,   // {startX, startY, targetNx, targetNy, t, dur, playerIdx, resolved}
+        handThrowTimer: 0,
+        particles: [],
+        popups: [],
+        // Aim state (normalized board coords: 0,0 = bullseye; 1.0 = board outer radius)
+        aimNx: 0,
+        aimNy: -0.44, // defaults near Treble 20!
+        swayPhase: 0,
+        // Flick gesture state
+        dragging: false,
+        dragMode: 'none', // 'board' | 'flick' | 'lock'
+        dragStartX: 0,
+        dragStartY: 0,
+        dragCurrX: 0,
+        dragCurrY: 0,
+        dragStartTime: 0,
+        dragSamples: [],
+        aimOriginNx: 0,
+        aimOriginNy: -0.44,
+        // Aim-Lock timing bar
+        lockPower: 0.5,
+        lockPhase: 0,
+        // Camera shake
+        shake: 0
+      };
+
+      setDefaultAimForTurn();
+      updateHudAll();
+      hideAllOverlays();
+      showScreen('screenGame');
+      resizeCanvas();
+      maybeStartCpuTurn();
+    }
+
+    function startNextLeg() {
+      if (!state) return;
+      clearCpuTimers();
+      resetLegPlayers(state.players);
+      state.legStarter = 1 - state.legStarter;
+      state.currentPlayer = state.legStarter;
+      state.dartsLeft = 3;
+      state.turnStartScore = state.players[state.currentPlayer].score;
+      state.turnHits = [];
+      state.turnTotal = 0;
+      state.turnEnded = false;
+      state.legOver = false;
+      state.embeddedDarts = [];
+      state.flyingDart = null;
+      state.particles = [];
+      state.popups = [];
+      setDefaultAimForTurn();
+      hideAllOverlays();
+      updateHudAll();
+      maybeStartCpuTurn();
+    }
+
+    // ==================== POLAR SCORING ENGINE ====================
+    function scoreBoardPoint(nx, ny) {
+      const r = Math.hypot(nx, ny);
+      if (r <= RING.INNER_BULL) {
+        return { num: 25, mult: 2, points: 50, label: 'BULL', longLabel: 'BULLSEYE!', hitType: 'bull', isDouble: true };
+      }
+      if (r <= RING.OUTER_BULL) {
+        return { num: 25, mult: 1, points: 25, label: '25', longLabel: 'OUTER BULL', hitType: 'bull', isDouble: false };
+      }
+      if (r > RING.DOUBLE_OUT) {
+        return { num: 0, mult: 0, points: 0, label: 'MISS', longLabel: 'MISS', hitType: 'miss', isDouble: false };
+      }
+
+      // Angle in degrees where 0 = top (12 o'clock), increasing clockwise
+      let deg = (Math.atan2(ny, nx) * 180) / Math.PI + 90;
+      if (deg < 0) deg += 360;
+      const sectorIdx = Math.floor(((deg + 9) % 360) / 18);
+      const num = SECTORS[sectorIdx];
+
+      if (r >= RING.TREBLE_IN && r <= RING.TREBLE_OUT) {
+        return { num, mult: 3, points: num * 3, label: 'T' + num, longLabel: 'TREBLE ' + num + '!', hitType: 'treble', isDouble: false };
+      }
+      if (r >= RING.DOUBLE_IN && r <= RING.DOUBLE_OUT) {
+        return { num, mult: 2, points: num * 2, label: 'D' + num, longLabel: 'DOUBLE ' + num + '!', hitType: 'double', isDouble: true };
+      }
+      return { num, mult: 1, points: num, label: String(num), longLabel: String(num), hitType: 'single', isDouble: false };
+    }
+
+    // Helper: get normalized board coordinates for a specific target (used by CPU & smart default aim)
+    function getTargetCoords(num, ringType) {
+      if (num === 25) {
+        return ringType === 'double' ? { nx: 0, ny: 0 } : { nx: 0, ny: -0.062 };
+      }
+      const idx = SECTORS.indexOf(num);
+      if (idx < 0) return { nx: 0, ny: 0 };
+      const angleRad = ((idx * 18 - 90) * Math.PI) / 180;
+      let rad = 0.57; // fat outer single
+      if (ringType === 'treble') rad = (RING.TREBLE_IN + RING.TREBLE_OUT) * 0.5;
+      else if (ringType === 'double') rad = (RING.DOUBLE_IN + RING.DOUBLE_OUT) * 0.5;
+      return {
+        nx: Math.cos(angleRad) * rad,
+        ny: Math.sin(angleRad) * rad
+      };
+    }
+
+    function setDefaultAimForTurn() {
+      if (!state) return;
+      const p = state.players[state.currentPlayer];
+      let target = { nx: 0, ny: -0.438 }; // T20 default
+      if (config.gameMode === 'clock') {
+        target = p.clockTarget === 25 ? { nx: 0, ny: 0 } : getTargetCoords(p.clockTarget, 'single');
+      } else if (config.gameMode === 'cricket') {
+        // Aim at highest unclosed target
+        const openNum = CRICKET_TARGETS.find((n) => p.cricket[n] < 3) || 20;
+        target = openNum === 25 ? { nx: 0, ny: 0 } : getTargetCoords(openNum, 'treble');
+      } else {
+        // 501 / 301 smart default
+        if (config.outRule === 'double' && p.score <= 40 && p.score % 2 === 0 && p.score > 0) {
+          target = getTargetCoords(p.score / 2, 'double');
+        } else if (p.score === 50) {
+          target = { nx: 0, ny: 0 };
+        } else if (p.score <= 20 && config.outRule === 'straight') {
+          target = getTargetCoords(p.score, 'single');
+        }
+      }
+      state.aimNx = target.nx;
+      state.aimNy = target.ny;
+    }
+
+    // ==================== GAME RULES RESOLUTION ====================
+    function resolveDartHit(nx, ny, playerIdx) {
+      const p = state.players[playerIdx];
+      const opp = state.players[1 - playerIdx];
+      const hit = scoreBoardPoint(nx, ny);
+
+      p.dartsThrown++;
+      if (hit.num === 25) p.bulls++;
+
+      // Visual & tactile feedback
+      playThud(hit.hitType);
+      haptic(hit.hitType === 'bull' ? 45 : (hit.hitType === 'treble' ? 30 : 18));
+
+      const pt = boardNormToCanvas(nx, ny);
+      spawnImpactParticles(pt.x, pt.y, hit.hitType, playerIdx);
+
+      let legWon = false;
+      let busted = false;
+      let displayPopup = hit.label;
+      let calloutText = '';
+      let calloutStyle = '';
+
+      if (config.gameMode === '501' || config.gameMode === '301') {
+        const remaining = p.score - hit.points;
+        const isDoubleOut = config.outRule === 'double';
+
+        if (remaining < 0 || (isDoubleOut && remaining === 1) || (isDoubleOut && remaining === 0 && !hit.isDouble)) {
+          // BUST!
+          busted = true;
+          p.score = state.turnStartScore;
+          state.turnHits.push({ ...hit, label: 'BUST', hitType: 'miss' });
+          state.turnTotal = 0;
+          state.dartsLeft = 0;
+          playBustSound();
+          haptic(120);
+          calloutText = 'BUST! Score Reset';
+          calloutStyle = 'bust';
+          displayPopup = 'BUST!';
+        } else {
+          p.score = remaining;
+          p.totalPoints += hit.points;
+          state.turnTotal += hit.points;
+          state.turnHits.push(hit);
+          state.dartsLeft--;
+
+          if (remaining === 0) {
+            legWon = true;
+            calloutText = 'GAME SHOT!';
+            calloutStyle = 'mega';
+          } else if (hit.hitType === 'bull') {
+            calloutText = hit.points === 50 ? 'BULLSEYE! 50' : 'OUTER BULL 25';
+          } else if (hit.hitType === 'treble' && hit.num >= 15) {
+            calloutText = hit.longLabel + ' (+' + hit.points + ')';
+          }
+        }
+      } else if (config.gameMode === 'cricket') {
+        state.dartsLeft--;
+        let scoredPts = 0;
+        let marksAdded = 0;
+        if (CRICKET_TARGETS.includes(hit.num)) {
+          const hitsCount = hit.num === 25 ? (hit.points === 50 ? 2 : 1) : hit.mult;
+          const prev = p.cricket[hit.num];
+          const neededToClose = Math.max(0, 3 - prev);
+          marksAdded = Math.min(hitsCount, neededToClose);
+          const overflow = Math.max(0, hitsCount - neededToClose);
+          p.cricket[hit.num] = Math.min(3, prev + hitsCount);
+
+          if (overflow > 0 && opp.cricket[hit.num] < 3) {
+            scoredPts = overflow * hit.num;
+            p.score += scoredPts;
+            p.totalPoints += scoredPts;
+          }
+          state.turnTotal += scoredPts;
+          if (marksAdded > 0 && scoredPts > 0) {
+            calloutText = (hit.num === 25 ? 'BULL' : hit.num) + ' CLOSED +' + scoredPts + '!';
+          } else if (p.cricket[hit.num] === 3 && prev < 3) {
+            calloutText = (hit.num === 25 ? 'BULL' : hit.num) + ' CLOSED!';
+          } else if (scoredPts > 0) {
+            calloutText = '+' + scoredPts + ' POINTS!';
+          }
+        }
+        state.turnHits.push({ ...hit, cricketMarks: marksAdded, cricketPts: scoredPts });
+
+        // Check Cricket win: all 7 closed AND score >= opponent
+        const allClosed = CRICKET_TARGETS.every((n) => p.cricket[n] >= 3);
+        if (allClosed && p.score >= opp.score) {
+          legWon = true;
+          calloutText = 'CRICKET VICTORY!';
+          calloutStyle = 'mega';
+        }
+      } else if (config.gameMode === 'clock') {
+        state.dartsLeft--;
+        const needed = p.clockTarget;
+        let advanced = false;
+        if (needed === 25 && hit.num === 25) {
+          advanced = true;
+          p.score = 21;
+          legWon = true;
+          calloutText = 'AROUND THE CLOCK!';
+          calloutStyle = 'mega';
+        } else if (needed <= 20 && hit.num === needed) {
+          advanced = true;
+          p.score = needed;
+          p.clockTarget = needed === 20 ? 25 : needed + 1;
+          calloutText = 'HIT ' + needed + '! NEXT: ' + (p.clockTarget === 25 ? 'BULL' : p.clockTarget);
+          playFanfare(false);
+        }
+        state.turnHits.push({ ...hit, hitType: advanced ? 'bull' : hit.hitType });
+      }
+
+      // Floating impact popup on canvas
+      state.popups.push({
+        x: pt.x,
+        y: pt.y - 12,
+        text: displayPopup,
+        color: hit.hitType === 'bull' ? '#fde047' : (hit.hitType === 'treble' ? '#fca5a5' : (hit.hitType === 'double' ? '#86efac' : '#f8fafc')),
+        life: 1.0
+      });
+
+      // Check 180 / Ton-40 / Ton on end of 3rd dart
+      if (!legWon && !busted && state.dartsLeft === 0) {
+        if (state.turnTotal > p.highestTurn) p.highestTurn = state.turnTotal;
+        if (config.gameMode === '501' || config.gameMode === '301') {
+          if (state.turnTotal >= 100) p.tons++;
+          if (state.turnTotal === 180) {
+            calloutText = 'ONE HUNDRED AND EIGHTY!!';
+            calloutStyle = 'mega';
+            playFanfare(true);
+            haptic(90);
+            spawnConfetti();
+          } else if (state.turnTotal >= 140) {
+            calloutText = 'TON FORTY! (' + state.turnTotal + ')';
+            calloutStyle = 'mega';
+            playFanfare(true);
+          } else if (state.turnTotal >= 100) {
+            calloutText = 'TON! (' + state.turnTotal + ')';
+            playFanfare(false);
+          }
+        }
+      } else if (legWon) {
+        if (state.turnTotal > p.highestTurn) p.highestTurn = state.turnTotal;
+      }
+
+      if (calloutText) showCallout(calloutText, calloutStyle);
+      updateHudAll();
+
+      if (legWon) {
+        p.legsWon++;
+        state.legOver = true;
+        state.turnEnded = true;
+        playFanfare(true);
+        haptic(140);
+        spawnConfetti();
+        updateHudAll();
+        const isMatchWin = p.legsWon >= config.legsToWin;
+        state.matchOver = isMatchWin;
+        setTimeout(() => showWinOverlay(p, isMatchWin), 1150);
+        return;
+      }
+
+      if (state.dartsLeft <= 0) {
+        state.turnEnded = true;
+        const delay = p.isCpu ? 1050 : 850;
+        setTimeout(() => {
+          if (!state || state.legOver || state.matchOver) return;
+          if (config.matchType === '2p') {
+            showPassPhoneOverlay(busted);
+          } else {
+            advanceToNextPlayer();
+          }
+        }, delay);
+      } else if (p.isCpu) {
+        scheduleCpuDart();
+      } else if (config.gameMode === 'clock' && !busted) {
+        // Gently nudge aim to new clock target if player is in Aim-Lock or just advanced
+        setDefaultAimForTurn();
+      }
+    }
+
+    function advanceToNextPlayer() {
+      if (!state) return;
+      hideAllOverlays();
+      state.currentPlayer = 1 - state.currentPlayer;
+      state.dartsLeft = 3;
+      state.turnStartScore = state.players[state.currentPlayer].score;
+      state.turnHits = [];
+      state.turnTotal = 0;
+      state.turnEnded = false;
+      state.embeddedDarts = [];
+      state.flyingDart = null;
+      setDefaultAimForTurn();
+      updateHudAll();
+      maybeStartCpuTurn();
+    }
+
+    // ==================== CPU OPPONENT AI ====================
+    function maybeStartCpuTurn() {
+      if (!state || state.legOver || state.matchOver) return;
+      const p = state.players[state.currentPlayer];
+      if (p.isCpu) {
+        scheduleCpuDart();
+      }
+    }
+
+    function chooseCpuTarget() {
+      const p = state.players[state.currentPlayer];
+      const opp = state.players[1 - state.currentPlayer];
+
+      if (config.gameMode === 'clock') {
+        return p.clockTarget === 25 ? { nx: 0, ny: 0 } : getTargetCoords(p.clockTarget, 'single');
+      }
+
+      if (config.gameMode === 'cricket') {
+        // Close unclosed numbers first, or score on a number opponent hasn't closed if behind
+        if (p.score < opp.score) {
+          const scoreable = CRICKET_TARGETS.find((n) => p.cricket[n] >= 3 && opp.cricket[n] < 3);
+          if (scoreable) return scoreable === 25 ? { nx: 0, ny: 0 } : getTargetCoords(scoreable, 'treble');
+        }
+        const toClose = CRICKET_TARGETS.find((n) => p.cricket[n] < 3);
+        if (toClose) return toClose === 25 ? { nx: 0, ny: 0 } : getTargetCoords(toClose, 'treble');
+        return getTargetCoords(20, 'treble');
+      }
+
+      // 501 / 301 smart targeting
+      const rem = p.score;
+      if (config.outRule === 'double') {
+        if (rem === 50) return { nx: 0, ny: 0 };
+        if (rem <= 40 && rem % 2 === 0) return getTargetCoords(rem / 2, 'double');
+        if (rem <= 40 && rem % 2 === 1) return getTargetCoords(1, 'single');
+        if (rem <= 60) return getTargetCoords(rem - 32 > 0 && rem - 32 <= 20 ? rem - 32 : 20, 'single');
+        if (rem <= 98 && rem % 3 === 0 && rem / 3 <= 20) return getTargetCoords(rem / 3, 'treble');
+        return getTargetCoords(20, 'treble');
+      } else {
+        if (rem === 50) return { nx: 0, ny: 0 };
+        if (rem === 25) return getTargetCoords(25, 'single');
+        if (rem <= 20) return getTargetCoords(rem, 'single');
+        if (rem <= 40 && rem % 2 === 0) return getTargetCoords(rem / 2, 'double');
+        if (rem <= 60 && rem % 3 === 0) return getTargetCoords(rem / 3, 'treble');
+        return getTargetCoords(20, 'treble');
+      }
+    }
+
+    function scheduleCpuDart() {
+      const id = setTimeout(() => {
+        if (!state || state.paused || state.legOver || state.matchOver || state.turnEnded) return;
+        const p = state.players[state.currentPlayer];
+        if (!p.isCpu) return;
+
+        const base = chooseCpuTarget();
+        state.aimNx = base.nx;
+        state.aimNy = base.ny;
+
+        // Sigma spread based on difficulty
+        const sigma = config.cpuDiff === 'easy' ? 0.145 : (config.cpuDiff === 'hard' ? 0.042 : 0.085);
+        // Box-Muller normal noise
+        const u1 = Math.max(1e-6, Math.random());
+        const u2 = Math.random();
+        const z0 = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        const z1 = Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * u2);
+
+        const tx = clamp(base.nx + z0 * sigma, -0.96, 0.96);
+        const ty = clamp(base.ny + z1 * sigma, -0.96, 0.96);
+        launchDart(tx, ty);
+      }, 820);
+      cpuTimers.push(id);
+    }
+
+    // ==================== LAUNCH & FLIGHT ANIMATION ====================
+    function launchDart(targetNx, targetNy) {
+      if (!state || state.flyingDart || state.turnEnded || state.paused) return;
+      const startPt = getHandAnchorCanvas();
+      playWhoosh();
+      state.handThrowTimer = 0.28;
+      state.flyingDart = {
+        startX: startPt.x,
+        startY: startPt.y,
+        targetNx: clamp(targetNx, -1.04, 1.04),
+        targetNy: clamp(targetNy, -1.04, 1.04),
+        t: 0,
+        dur: 0.36,
+        playerIdx: state.currentPlayer
+      };
+    }
+
+    function getCurrentSwayOffset() {
+      if (!state) return { dx: 0, dy: 0 };
+      const p = state.swayPhase;
+      const amp = config.controlMode === 'lock' ? 0.075 : 0.028;
+      return {
+        dx: Math.sin(p * 1.9) * amp + Math.cos(p * 3.1) * amp * 0.35,
+        dy: Math.cos(p * 1.45) * amp * 0.85 + Math.sin(p * 2.7) * amp * 0.3
+      };
+    }
+
+    // ==================== CANVAS RENDERING ====================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let layout = { w: 360, h: 520, dpr: 1, bx: 180, by: 170, br: 145, throwTop: 340 };
+
+    function resizeCanvas() {
+      const wrap = canvas.parentElement;
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      // Reserve bottom ~31% for throwing hand & swipe deck, top ~69% for large crisp dartboard
+      const maxBoardR = Math.min(w * 0.455, h * 0.345);
+      const br = Math.max(92, maxBoardR);
+      const bx = w * 0.5;
+      const by = br + Math.max(8, (h * 0.68 - br * 2) * 0.48);
+      const throwTop = Math.min(h - 115, by + br + 10);
+
+      layout = { w, h, dpr, bx, by, br, throwTop };
+    }
+
+    function boardNormToCanvas(nx, ny) {
+      return {
+        x: layout.bx + nx * layout.br,
+        y: layout.by + ny * layout.br
+      };
+    }
+
+    function canvasToBoardNorm(x, y) {
+      return {
+        nx: (x - layout.bx) / layout.br,
+        ny: (y - layout.by) / layout.br
+      };
+    }
+
+    function getHandAnchorCanvas() {
+      const aimX = state ? state.aimNx : 0;
+      return {
+        x: layout.bx + clamp(aimX, -0.8, 0.8) * (layout.w * 0.24),
+        y: layout.h - 48
+      };
+    }
+
+    function spawnImpactParticles(x, y, hitType, playerIdx) {
+      const count = hitType === 'bull' ? 22 : (hitType === 'treble' || hitType === 'double' ? 14 : 7);
+      const baseColor = hitType === 'bull' ? '#fde047' : (playerIdx === 0 ? '#f87171' : '#60a5fa');
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 140;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 20,
+          size: 2 + Math.random() * 3.5,
+          color: i % 3 === 0 ? '#fef08a' : baseColor,
+          life: 0.45 + Math.random() * 0.3,
+          maxLife: 0.75,
+          gravity: 240
+        });
+      }
+      if (hitType === 'bull' || hitType === 'treble') {
+        state.shake = hitType === 'bull' ? 5.5 : 3.2;
+      }
+    }
+
+    function spawnConfetti() {
+      const colors = ['#f5c249', '#ef4444', '#3b82f6', '#22c55e', '#fef08a', '#ffffff'];
+      for (let i = 0; i < 65; i++) {
+        state.particles.push({
+          x: layout.w * (0.1 + Math.random() * 0.8),
+          y: -10 - Math.random() * 40,
+          vx: (Math.random() - 0.5) * 140,
+          vy: 70 + Math.random() * 160,
+          size: 4 + Math.random() * 5,
+          color: colors[i % colors.length],
+          life: 1.5 + Math.random() * 1.1,
+          maxLife: 2.6,
+          gravity: 110
+        });
+      }
+    }
+
+    function drawEmbeddedDart(d) {
+      const pt = boardNormToCanvas(d.nx, d.ny);
+      const isP1 = d.playerIdx === 0;
+      const mainCol = isP1 ? '#dc2626' : '#2563eb';
+      const darkCol = isP1 ? '#7f1d1d' : '#1e3a8a';
+
+      const wob = Math.sin(d.wobble * 32) * d.wobble * 4.5;
+      const scale = layout.br / 150;
+
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+
+      // Cast drop shadow onto bristle board
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      ctx.lineWidth = 3.2 * scale;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(13 * scale + wob * 0.4, 21 * scale);
+      ctx.stroke();
+
+      // Pin puncture dot
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.3 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Perspective angled dart barrel + shaft + flights coming slightly toward viewer & down-right
+      const tailX = (8 + (d.seed - 0.5) * 6) * scale + wob;
+      const tailY = (20 + (d.seed - 0.5) * 4) * scale;
+
+      // Brass barrel
+      ctx.strokeStyle = '#d4a13e';
+      ctx.lineWidth = 3.6 * scale;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(tailX * 0.42, tailY * 0.42);
+      ctx.stroke();
+
+      // Black stem
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 2.4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(tailX * 0.4, tailY * 0.4);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+
+      // 4-wing flight cross at tail
+      ctx.translate(tailX, tailY);
+      const fw = 9.5 * scale;
+      const fh = 9.5 * scale;
+      // Back fins
+      ctx.fillStyle = darkCol;
+      ctx.beginPath();
+      ctx.moveTo(0, -fh);
+      ctx.lineTo(fw * 0.85, -fh * 0.25);
+      ctx.lineTo(0, fh);
+      ctx.lineTo(-fw * 0.85, -fh * 0.25);
+      ctx.closePath();
+      ctx.fill();
+
+      // Side fins
+      ctx.fillStyle = mainCol;
+      ctx.beginPath();
+      ctx.moveTo(-fw, 0);
+      ctx.lineTo(0, -fh * 0.65);
+      ctx.lineTo(fw, 0);
+      ctx.lineTo(0, fh * 0.65);
+      ctx.closePath();
+      ctx.fill();
+
+      // White stripe highlight
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2 * scale;
+      ctx.beginPath();
+      ctx.moveTo(-fw * 0.58, -fh * 0.22);
+      ctx.lineTo(fw * 0.58, fh * 0.22);
+      ctx.stroke();
+
+      // Center tail cap
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, 0, 2 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawClockHighlight() {
+      if (!state || config.gameMode !== 'clock' || state.legOver) return;
+      const p = state.players[state.currentPlayer];
+      const pulse = 0.28 + 0.16 * Math.sin(performance.now() * 0.006);
+      ctx.save();
+      ctx.translate(layout.bx, layout.by);
+      if (p.clockTarget === 25) {
+        ctx.fillStyle = `rgba(250, 204, 21, ${pulse})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, layout.br * RING.OUTER_BULL * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const idx = SECTORS.indexOf(p.clockTarget);
+        const startA = ((idx * 18 - 99) * Math.PI) / 180;
+        const endA = ((idx * 18 - 81) * Math.PI) / 180;
+        ctx.fillStyle = `rgba(250, 204, 21, ${pulse})`;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, layout.br * RING.DOUBLE_OUT, startA, endA);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawRoundRect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w * 0.5, h * 0.5);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.lineTo(x + w - rr, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + rr);
+      c.lineTo(x + w, y + h - rr);
+      c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      c.lineTo(x + rr, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - rr);
+      c.lineTo(x, y + rr);
+      c.quadraticCurveTo(x, y, x + rr, y);
+      c.closePath();
+    }
+
+    function drawAimReticleAndLoupe() {
+      if (!state || state.turnEnded || state.legOver || state.flyingDart) return;
+      const p = state.players[state.currentPlayer];
+      if (p.isCpu) return;
+
+      const sway = getCurrentSwayOffset();
+      const rx = clamp(state.aimNx + sway.dx, -0.96, 0.96);
+      const ry = clamp(state.aimNy + sway.dy, -0.96, 0.96);
+      const pt = boardNormToCanvas(rx, ry);
+      const col = p.idx === 0 ? '#f87171' : '#60a5fa';
+
+      ctx.save();
+      // In Aim-Lock mode, draw the anchored bullseye pin + swaying precision ring
+      if (config.controlMode === 'lock') {
+        const anchor = boardNormToCanvas(state.aimNx, state.aimNy);
+        ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(anchor.x, anchor.y, 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Outer glow ring
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Crosshair ticks
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(pt.x - 17, pt.y); ctx.lineTo(pt.x - 6, pt.y);
+      ctx.moveTo(pt.x + 6, pt.y);  ctx.lineTo(pt.x + 17, pt.y);
+      ctx.moveTo(pt.x, pt.y - 17); ctx.lineTo(pt.x, pt.y - 6);
+      ctx.moveTo(pt.x, pt.y + 6);  ctx.lineTo(pt.x, pt.y + 17);
+      ctx.stroke();
+
+      // Center dot
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Live target badge next to reticle
+      const preview = scoreBoardPoint(rx, ry);
+      if (preview.label !== 'MISS') {
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(10, 16, 13, 0.85)';
+        drawRoundRect(ctx, pt.x - 19, pt.y - 31, 38, 15, 5);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(preview.label, pt.x, pt.y - 20);
+      }
+      ctx.restore();
+
+      // Subtle animated flick-up chevrons when idle in Flick mode
+      if (config.controlMode === 'flick' && !state.dragging) {
+        const pulse = (performance.now() * 0.0022) % 1;
+        const cx = layout.w * 0.5;
+        const baseY = layout.throwTop + 26;
+        ctx.save();
+        for (let i = 0; i < 2; i++) {
+          const ph = (pulse + i * 0.5) % 1;
+          ctx.strokeStyle = `rgba(245, 194, 73, ${(1 - ph) * 0.42})`;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          const cy = baseY - ph * 16;
+          ctx.beginPath();
+          ctx.moveTo(cx - 10, cy + 5);
+          ctx.lineTo(cx, cy - 3);
+          ctx.lineTo(cx + 10, cy + 5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Flick guide vector when dragging upward
+      if (config.controlMode === 'flick' && state.dragging && state.dragMode === 'flick') {
+        const dy = state.dragStartY - state.dragCurrY;
+        const dx = state.dragCurrX - state.dragStartX;
+        if (dy > 14) {
+          const power = clamp(dy / 165, 0, 1.35);
+          ctx.save();
+          // Vertical power bar on right edge
+          const bx = layout.w - 22;
+          const bh = 110;
+          const by = layout.throwTop + 6;
+          ctx.fillStyle = 'rgba(12, 20, 16, 0.82)';
+          ctx.strokeStyle = '#6b4c32';
+          ctx.lineWidth = 1.5;
+          drawRoundRect(ctx, bx - 7, by, 14, bh, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          // Green sweet spot band (0.52..0.88)
+          const sweetTop = by + bh * (1 - 0.88);
+          const sweetH = bh * (0.88 - 0.52);
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.38)';
+          ctx.fillRect(bx - 5, sweetTop, 10, sweetH);
+
+          // Live fill
+          const fillH = bh * clamp(power / 1.2, 0, 1);
+          const inSweet = power >= 0.52 && power <= 0.92;
+          ctx.fillStyle = inSweet ? '#22c55e' : (power > 0.92 ? '#ef4444' : '#f59e0b');
+          drawRoundRect(ctx, bx - 4, by + bh - fillH, 8, fillH, 4);
+          ctx.fill();
+
+          // Subtle swipe arrow at bottom
+          ctx.strokeStyle = inSweet ? 'rgba(74, 222, 128, 0.7)' : 'rgba(245, 194, 73, 0.6)';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(state.dragStartX, state.dragStartY);
+          ctx.lineTo(state.dragStartX + clamp(dx, -60, 60) * 0.55, state.dragStartY - Math.min(dy, 110));
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Aim-Lock oscillating power meter
+      if (config.controlMode === 'lock') {
+        const barW = Math.min(220, layout.w * 0.62);
+        const barH = 14;
+        const bx = (layout.w - barW) * 0.5;
+        const by = layout.throwTop + 4;
+        ctx.save();
+        ctx.fillStyle = 'rgba(10, 18, 14, 0.88)';
+        ctx.strokeStyle = '#8b683c';
+        ctx.lineWidth = 1.5;
+        drawRoundRect(ctx, bx, by, barW, barH, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sweet spot center green zone
+        const sw = barW * 0.24;
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.55)';
+        ctx.fillRect(bx + (barW - sw) * 0.5, by + 2, sw, barH - 4);
+
+        // Moving marker
+        const mx = bx + 6 + state.lockPower * (barW - 12);
+        ctx.fillStyle = '#fef08a';
+        drawRoundRect(ctx, mx - 4, by - 3, 8, barH + 6, 3);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawThrowingHand() {
+      if (!state) return;
+      const p = state.players[state.currentPlayer];
+      const anchor = getHandAnchorCanvas();
+      const isThrowPose = state.handThrowTimer > 0;
+      const spr = p.idx === 0
+        ? (isThrowPose ? SPRITES.handThrow1 : SPRITES.handAim1)
+        : (isThrowPose ? SPRITES.handThrow2 : SPRITES.handAim2);
+
+      if (!spr || !spr.complete || spr.naturalWidth === 0) return;
+
+      const availH = Math.max(92, layout.h - layout.throwTop + 18);
+      const targetH = Math.min(148, availH);
+      const targetW = targetH * (spr.naturalWidth / spr.naturalHeight);
+
+      const idleBob = Math.sin(state.swayPhase * 1.9) * 3.5;
+      const pullBack = (config.controlMode === 'flick' && state.dragging)
+        ? clamp((state.dragCurrY - state.dragStartY) * 0.22, -26, 22)
+        : 0;
+      const throwKick = isThrowPose ? -16 : 0;
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = p.isCpu ? 0.55 : (state.turnEnded ? 0.45 : 0.96);
+      const drawX = anchor.x - targetW * 0.46;
+      const drawY = layout.h - targetH + 14 + idleBob + pullBack + throwKick;
+      ctx.drawImage(spr, drawX, drawY, targetW, targetH);
+      ctx.restore();
+    }
+
+    function drawFlyingDart() {
+      if (!state || !state.flyingDart) return;
+      const f = state.flyingDart;
+      const spr = f.playerIdx === 0 ? SPRITES.fly1 : SPRITES.fly2;
+      if (!spr || !spr.complete || spr.naturalWidth === 0) return;
+
+      const target = boardNormToCanvas(f.targetNx, f.targetNy);
+      const t = clamp(f.t / f.dur, 0, 1);
+      // Smooth parabolic arc: lifts high mid-flight then drops cleanly onto target
+      const arcLift = Math.sin(t * Math.PI) * (layout.h * 0.13);
+      const x = f.startX + (target.x - f.startX) * t;
+      const y = f.startY + (target.y - f.startY) * t - arcLift;
+
+      // Perspective shrink from foreground to board
+      const scale = 1.05 * (1 - t * 0.78);
+      const drawW = 84 * scale;
+      const drawH = drawW * (spr.naturalHeight / spr.naturalWidth);
+
+      // Slight tilt into direction of travel
+      const dx = target.x - f.startX;
+      const tilt = clamp(dx / layout.w, -0.45, 0.45) * (1 - t * 0.65);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      // Soft motion shadow (universal Canvas2D support across all Android WebViews)
+      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 8;
+      // Anchor near dart tip (top-center) as t approaches 1
+      ctx.drawImage(spr, -drawW * 0.5, -drawH * (0.06 + (1 - t) * 0.35), drawW, drawH);
+      ctx.restore();
+    }
+
+    function renderFrame(dt) {
+      if (activeScreen !== 'screenGame' || !state) return;
+      const { w, h, bx, by, br } = layout;
+
+      ctx.save();
+      if (state.shake > 0.1) {
+        const sx = (Math.random() - 0.5) * state.shake * 2;
+        const sy = (Math.random() - 0.5) * state.shake * 2;
+        ctx.translate(sx, sy);
+        state.shake *= Math.pow(0.05, dt);
+      }
+
+      ctx.clearRect(-20, -20, w + 40, h + 40);
+
+      // Subtle pub cabinet wooden surround ring behind dartboard
+      const cabGrad = ctx.createRadialGradient(bx, by, br * 0.85, bx, by, br * 1.18);
+      cabGrad.addColorStop(0, 'rgba(0, 0, 0, 0.85)');
+      cabGrad.addColorStop(0.65, 'rgba(20, 12, 8, 0.55)');
+      cabGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = cabGrad;
+      ctx.beginPath();
+      ctx.arc(bx, by, br * 1.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Overhead warm spotlight halo on board
+      const spotGrad = ctx.createRadialGradient(bx, by - br * 0.55, br * 0.1, bx, by, br * 1.15);
+      spotGrad.addColorStop(0, 'rgba(255, 224, 150, 0.16)');
+      spotGrad.addColorStop(1, 'rgba(255, 224, 150, 0)');
+      ctx.fillStyle = spotGrad;
+      ctx.beginPath();
+      ctx.arc(bx, by, br * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw pixel-art bristle dartboard
+      if (SPRITES.board && SPRITES.board.complete) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(SPRITES.board, bx - br, by - br, br * 2, br * 2);
+        ctx.restore();
+      }
+
+      // Around-the-Clock target shimmer
+      drawClockHighlight();
+
+      // Draw embedded darts from current turn
+      state.embeddedDarts.forEach((d) => {
+        if (d.wobble > 0) d.wobble = Math.max(0, d.wobble - dt * 2.8);
+        drawEmbeddedDart(d);
+      });
+
+      // Throw zone subtle rail divider
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 194, 73, 0.18)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 6]);
+      ctx.beginPath();
+      ctx.moveTo(22, layout.throwTop);
+      ctx.lineTo(w - 22, layout.throwTop);
+      ctx.stroke();
+      ctx.restore();
+
+      // Aim reticle & gauges
+      drawAimReticleAndLoupe();
+
+      // Throwing hand at bottom
+      drawThrowingHand();
+
+      // Active flying dart
+      drawFlyingDart();
+
+      // Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.life -= dt;
+        if (pt.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        pt.vy += pt.gravity * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        ctx.save();
+        ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
+        ctx.restore();
+      }
+
+      // Floating hit score popups
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const pop = state.popups[i];
+        pop.life -= dt * 1.15;
+        pop.y -= dt * 36;
+        if (pop.life <= 0) {
+          state.popups.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = clamp(pop.life * 1.4, 0, 1);
+        ctx.font = '900 18px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // ==================== MAIN LOOP ====================
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (activeScreen === 'screenGame' && state && !state.paused) {
+        state.swayPhase += dt;
+        if (state.handThrowTimer > 0) {
+          state.handThrowTimer = Math.max(0, state.handThrowTimer - dt);
+        }
+        if (config.controlMode === 'lock') {
+          state.lockPhase += dt * 3.1;
+          state.lockPower = 0.5 + 0.5 * Math.sin(state.lockPhase);
+        }
+
+        if (state.flyingDart) {
+          state.flyingDart.t += dt;
+          if (state.flyingDart.t >= state.flyingDart.dur) {
+            const f = state.flyingDart;
+            state.flyingDart = null;
+            state.embeddedDarts.push({
+              nx: f.targetNx,
+              ny: f.targetNy,
+              playerIdx: f.playerIdx,
+              wobble: 1.0,
+              seed: Math.random()
+            });
+            resolveDartHit(f.targetNx, f.targetNy, f.playerIdx);
+          }
+        }
+        renderFrame(dt);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // ==================== INPUT HANDLING (TOUCH + MOUSE) ====================
+    function getPointerPos(ev) {
+      const rect = canvas.getBoundingClientRect();
+      const src = (ev.touches && ev.touches[0]) || (ev.changedTouches && ev.changedTouches[0]) || ev;
+      return {
+        x: src.clientX - rect.left,
+        y: src.clientY - rect.top
+      };
+    }
+
+    function onPointerDown(ev) {
+      if (!state || state.paused || state.turnEnded || state.flyingDart || state.legOver) return;
+      if (state.players[state.currentPlayer].isCpu) return;
+      ensureAudio();
+      ev.preventDefault();
+
+      const pos = getPointerPos(ev);
+
+      if (config.controlMode === 'lock') {
+        // If tapping on dartboard area, move target reticle there!
+        const distFromBoard = Math.hypot(pos.x - layout.bx, pos.y - layout.by);
+        if (distFromBoard <= layout.br * 1.05 && pos.y < layout.throwTop + 14) {
+          const norm = canvasToBoardNorm(pos.x, pos.y);
+          state.aimNx = clamp(norm.nx, -0.92, 0.92);
+          state.aimNy = clamp(norm.ny, -0.92, 0.92);
+          state.dragging = true;
+          return;
+        }
+        // Tapping lower throw zone fires dart using current sway + power bar accuracy!
+        const sway = getCurrentSwayOffset();
+        const powerErr = (state.lockPower - 0.5) * 2; // -1..+1 (0 is dead center green sweet spot)
+        const verticalOffset = -powerErr * 0.14;
+        const jitter = (Math.random() - 0.5) * 0.028;
+        launchDart(state.aimNx + sway.dx + jitter, state.aimNy + sway.dy + verticalOffset);
+        return;
+      }
+
+      // SWIPE-UP FLICK MODE:
+      // Touching directly on the dartboard smoothly positions your aim reticle (never accidentally throws!)
+      const distFromBoard = Math.hypot(pos.x - layout.bx, pos.y - layout.by);
+      if (distFromBoard <= layout.br * 0.98 && pos.y < layout.throwTop - 6) {
+        const norm = canvasToBoardNorm(pos.x, pos.y);
+        state.aimNx = clamp(norm.nx, -0.92, 0.92);
+        state.aimNy = clamp(norm.ny, -0.92, 0.92);
+        state.dragging = true;
+        state.dragMode = 'board';
+        return;
+      }
+
+      // Touching in lower throw zone: drag to fine-tune aim, flick upward to throw!
+      state.dragging = true;
+      state.dragMode = 'flick';
+      state.dragStartX = pos.x;
+      state.dragStartY = pos.y;
+      state.dragCurrX = pos.x;
+      state.dragCurrY = pos.y;
+      state.dragStartTime = performance.now();
+      state.dragSamples = [{ x: pos.x, y: pos.y, t: state.dragStartTime }];
+      state.aimOriginNx = state.aimNx;
+      state.aimOriginNy = state.aimNy;
+    }
+
+    function onPointerMove(ev) {
+      if (!state || !state.dragging || state.paused || state.turnEnded) return;
+      ev.preventDefault();
+      const pos = getPointerPos(ev);
+
+      if (config.controlMode === 'lock' || state.dragMode === 'board') {
+        const norm = canvasToBoardNorm(pos.x, pos.y);
+        if (Math.hypot(norm.nx, norm.ny) <= 1.05) {
+          state.aimNx = clamp(norm.nx, -0.92, 0.92);
+          state.aimNy = clamp(norm.ny, -0.92, 0.92);
+        }
+        return;
+      }
+
+      const now = performance.now();
+      state.dragCurrX = pos.x;
+      state.dragCurrY = pos.y;
+      state.dragSamples.push({ x: pos.x, y: pos.y, t: now });
+      if (state.dragSamples.length > 10) state.dragSamples.shift();
+
+      // Slow horizontal/vertical drag repositions aim smoothly before flicking!
+      const elapsed = now - state.dragStartTime;
+      const dy = state.dragStartY - pos.y;
+      if (dy < 26 || elapsed > 360) {
+        const s0 = state.dragSamples[0];
+        const dtMs = Math.max(16, now - s0.t);
+        const velY = (s0.y - pos.y) / dtMs;
+        if (velY < 0.32) {
+          const dx = pos.x - state.dragStartX;
+          const dyMove = pos.y - state.dragStartY;
+          state.aimNx = clamp(state.aimOriginNx + dx / (layout.br * 1.15), -0.92, 0.92);
+          state.aimNy = clamp(state.aimOriginNy + dyMove / (layout.br * 1.35), -0.92, 0.92);
+          if (velY < 0.14) {
+            state.dragStartX = pos.x;
+            state.dragStartY = pos.y;
+            state.dragStartTime = now;
+            state.aimOriginNx = state.aimNx;
+            state.aimOriginNy = state.aimNy;
+          }
+        }
+      }
+    }
+
+    function onPointerUp(ev) {
+      if (!state || !state.dragging) return;
+      const mode = state.dragMode;
+      state.dragging = false;
+      state.dragMode = 'none';
+
+      if (config.controlMode === 'lock' || mode !== 'flick') return;
+
+      const pos = getPointerPos(ev);
+      const now = performance.now();
+
+      // Compute flick impulse from recent samples (~160ms window)
+      let ref = state.dragSamples[0] || { x: state.dragStartX, y: state.dragStartY, t: state.dragStartTime };
+      for (let i = state.dragSamples.length - 1; i >= 0; i--) {
+        if (now - state.dragSamples[i].t <= 160) {
+          ref = state.dragSamples[i];
+        }
+      }
+
+      const flickDy = ref.y - pos.y; // positive = upward
+      const flickDx = pos.x - ref.x;
+      const dtMs = Math.max(18, now - ref.t);
+      const speedUp = flickDy / dtMs; // px/ms
+
+      // Require a genuine upward flick
+      if (flickDy >= 40 && speedUp >= 0.28) {
+        const sway = getCurrentSwayOffset();
+        // Ideal flick distance ~115px or speed ~0.75 px/ms => sweet spot = 0 vertical error
+        const powerScore = clamp((flickDy / 155) * 0.55 + (speedUp / 1.35) * 0.45, 0.15, 1.35);
+        // Sweet spot around 0.68..0.82
+        const powerErr = powerScore - 0.72;
+        const vertShift = -powerErr * 0.22; // Underpowered drops low (+y), overpowered flies high (-y)
+        const horizDrift = clamp(flickDx / Math.max(40, flickDy), -0.45, 0.45) * 0.26;
+        const naturalSpreadX = (Math.random() - 0.5) * 0.036;
+        const naturalSpreadY = (Math.random() - 0.5) * 0.036;
+
+        launchDart(
+          state.aimNx + sway.dx + horizDrift + naturalSpreadX,
+          state.aimNy + sway.dy + vertShift + naturalSpreadY
+        );
+      }
+    }
+
+    canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+    canvas.addEventListener('touchmove', onPointerMove, { passive: false });
+    canvas.addEventListener('touchend', onPointerUp, { passive: false });
+    canvas.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    // ==================== HUD & OVERLAY UPDATES ====================
+    let calloutTimeout = null;
+    function showCallout(text, styleClass) {
+      const el = document.getElementById('calloutBanner');
+      el.textContent = text;
+      el.className = 'callout-banner show' + (styleClass ? ' ' + styleClass : '');
+      if (calloutTimeout) clearTimeout(calloutTimeout);
+      calloutTimeout = setTimeout(() => {
+        el.classList.remove('show');
+      }, 1550);
+    }
+
+    function formatCricketMark(count) {
+      if (count <= 0) return '·';
+      if (count === 1) return '/';
+      if (count === 2) return '✕';
+      return '⊗';
+    }
+
+    function updateHudAll() {
+      if (!state) return;
+      const p0 = state.players[0];
+      const p1 = state.players[1];
+
+      // Mode pill
+      let modeTxt = config.gameMode.toUpperCase();
+      if (config.gameMode === '501' || config.gameMode === '301') {
+        modeTxt += ' · ' + (config.outRule === 'double' ? 'DOUBLE OUT' : 'STRAIGHT OUT');
+      } else if (config.gameMode === 'clock') {
+        modeTxt = 'AROUND THE CLOCK';
+      }
+      document.getElementById('hudModePill').textContent = modeTxt;
+
+      // Controls toggle label
+      const btnCtrl = document.getElementById('btnToggleCtrl');
+      btnCtrl.textContent = config.controlMode === 'flick' ? 'FLICK' : 'LOCK';
+
+      // Sound button
+      document.getElementById('btnToggleSound').textContent = soundMuted ? '🔇' : '🔊';
+
+      // Player cards
+      [p0, p1].forEach((p, idx) => {
+        const isAct = state.currentPlayer === idx;
+        const card = document.getElementById(idx === 0 ? 'cardP1' : 'cardP2');
+        card.classList.toggle('active', isAct);
+        card.classList.toggle('inactive', !isAct);
+
+        document.getElementById(idx === 0 ? 'nameP1' : 'nameP2').textContent = p.name;
+
+        // Legs pips
+        const legsEl = document.getElementById(idx === 0 ? 'legsP1' : 'legsP2');
+        if (config.legsToWin > 1) {
+          legsEl.innerHTML = '';
+          for (let i = 0; i < config.legsToWin; i++) {
+            const pip = document.createElement('span');
+            pip.className = 'leg-pip' + (i < p.legsWon ? ' won' : '');
+            legsEl.appendChild(pip);
+          }
+        } else {
+          legsEl.innerHTML = '';
+        }
+
+        // Main Score Display
+        const scoreEl = document.getElementById(idx === 0 ? 'scoreP1' : 'scoreP2');
+        const metaEl = document.getElementById(idx === 0 ? 'metaP1' : 'metaP2');
+        const avg = p.dartsThrown > 0 ? ((p.totalPoints / p.dartsThrown) * 3).toFixed(1) : '0.0';
+
+        if (config.gameMode === 'clock') {
+          scoreEl.textContent = p.clockTarget === 25 ? 'BULL' : ('#' + p.clockTarget);
+          metaEl.innerHTML = (isAct ? (state.dartsLeft + ' DARTS') : 'WAITING') + '<br/>HIT ' + p.score + '/21';
+        } else if (config.gameMode === 'cricket') {
+          scoreEl.textContent = String(p.score);
+          const closed = CRICKET_TARGETS.filter((n) => p.cricket[n] >= 3).length;
+          metaEl.innerHTML = 'CLOSED ' + closed + '/7<br/>' + (isAct ? (state.dartsLeft + ' DARTS') : 'WAITING');
+        } else {
+          scoreEl.textContent = String(p.score);
+          metaEl.innerHTML = 'AVG ' + avg + '<br/>' + (isAct ? (state.dartsLeft + ' DARTS') : 'WAITING');
+        }
+      });
+
+      // Smart checkout / target strip
+      const cur = state.players[state.currentPlayer];
+      const strip = document.getElementById('checkoutStrip');
+      if (config.gameMode === '501' || config.gameMode === '301') {
+        if (config.outRule === 'double' && CHECKOUTS[cur.score]) {
+          strip.textContent = 'CHECKOUT (' + cur.score + '): ' + CHECKOUTS[cur.score];
+          strip.classList.add('show');
+        } else if (config.outRule === 'straight' && cur.score <= 60 && cur.score > 0) {
+          strip.textContent = 'FINISH AVAILABLE: HIT ' + cur.score + ' TO WIN!';
+          strip.classList.add('show');
+        } else {
+          strip.classList.remove('show');
+        }
+      } else if (config.gameMode === 'clock') {
+        strip.textContent = cur.name + ' TARGET: ' + (cur.clockTarget === 25 ? 'ANY BULL (25 or 50)' : ('NUMBER ' + cur.clockTarget));
+        strip.classList.add('show');
+      } else {
+        strip.classList.remove('show');
+      }
+
+      // Cricket grid
+      const ckBar = document.getElementById('cricketBar');
+      if (config.gameMode === 'cricket') {
+        ckBar.classList.add('show');
+        const grid = document.getElementById('cricketGrid');
+        grid.innerHTML = CRICKET_TARGETS.map((n) => {
+          const m0 = p0.cricket[n];
+          const m1 = p1.cricket[n];
+          const dead = m0 >= 3 && m1 >= 3;
+          return `<div class="ck-col${dead ? ' dead' : ''}">
+            <div class="ck-num">${n === 25 ? 'BULL' : n}</div>
+            <div class="ck-marks">
+              <span class="ck-m1">${formatCricketMark(m0)}</span>
+              <span class="ck-m2">${formatCricketMark(m1)}</span>
+            </div>
+          </div>`;
+        }).join('');
+      } else {
+        ckBar.classList.remove('show');
+      }
+
+      // 3-Dart Turn Slots
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById('slot' + i);
+        const h = state.turnHits[i];
+        if (!h) {
+          el.textContent = '—';
+          el.className = 'dart-slot';
+        } else {
+          el.textContent = h.label;
+          let cls = 'dart-slot filled';
+          if (h.hitType === 'treble') cls = 'dart-slot treble';
+          else if (h.hitType === 'double') cls = 'dart-slot double';
+          else if (h.hitType === 'bull') cls = 'dart-slot bull';
+          el.className = cls;
+        }
+      }
+      document.getElementById('turnTotal').textContent =
+        config.gameMode === 'clock'
+          ? ('TARGET: ' + (cur.clockTarget === 25 ? 'BULL' : cur.clockTarget))
+          : ('TURN: ' + state.turnTotal);
+
+      // Bottom hint
+      const hint = document.getElementById('controlHint');
+      if (cur.isCpu) {
+        hint.textContent = cur.name + ' is lining up a throw...';
+      } else if (config.controlMode === 'flick') {
+        hint.textContent = 'Touch board to aim · Flick upward below to throw!';
+      } else {
+        hint.textContent = 'Tap board to lock aim · Tap below on green bar to throw!';
+      }
+    }
+
+    function showPassPhoneOverlay(busted) {
+      const cur = state.players[state.currentPlayer];
+      const next = state.players[1 - state.currentPlayer];
+      document.getElementById('turnModalTitle').textContent = busted
+        ? (cur.name + ' Busted!')
+        : (cur.name + ' Scored ' + state.turnTotal);
+      document.getElementById('turnModalSub').textContent = 'Pass the phone to ' + next.name;
+
+      const pillsEl = document.getElementById('turnModalPills');
+      pillsEl.innerHTML = state.turnHits.map((h) => {
+        let cls = 'dart-slot filled';
+        if (h.hitType === 'treble') cls = 'dart-slot treble';
+        else if (h.hitType === 'double') cls = 'dart-slot double';
+        else if (h.hitType === 'bull') cls = 'dart-slot bull';
+        return `<div class="${cls}">${h.label}</div>`;
+      }).join('');
+
+      document.getElementById('btnNextTurn').textContent = next.name + ' — Step to Oche →';
+      document.getElementById('overlayTurn').classList.add('show');
+    }
+
+    function showWinOverlay(winner, isMatchWin) {
+      document.getElementById('winTitle').textContent = isMatchWin ? 'MATCH CHAMPION!' : 'LEG WON!';
+      document.getElementById('winSub').textContent = isMatchWin
+        ? (winner.name + ' wins the match (' + state.players[0].legsWon + ' – ' + state.players[1].legsWon + ')!')
+        : (winner.name + ' takes the leg! Score: ' + state.players[0].legsWon + ' – ' + state.players[1].legsWon);
+
+      const statsEl = document.getElementById('winStats');
+      statsEl.innerHTML = state.players.map((p, idx) => {
+        const avg = p.dartsThrown > 0 ? ((p.totalPoints / p.dartsThrown) * 3).toFixed(1) : '0.0';
+        return `<div class="stat-box">
+          <h4><span class="p-dot ${idx === 0 ? 'p1' : 'p2'}"></span>${escapeHtml(p.name)}</h4>
+          <div class="stat-line"><span>Legs Won</span><strong>${p.legsWon}</strong></div>
+          <div class="stat-line"><span>3-Dart Avg</span><strong>${avg}</strong></div>
+          <div class="stat-line"><span>Best Turn</span><strong>${p.highestTurn}</strong></div>
+          <div class="stat-line"><span>Bullseyes</span><strong>${p.bulls}</strong></div>
+          <div class="stat-line"><span>Darts</span><strong>${p.dartsThrown}</strong></div>
+        </div>`;
+      }).join('');
+
+      const btnPrim = document.getElementById('btnWinPrimary');
+      btnPrim.textContent = isMatchWin ? 'Play Rematch' : 'Start Next Leg →';
+      btnPrim.dataset.action = isMatchWin ? 'rematch' : 'nextleg';
+
+      document.getElementById('overlayWin').classList.add('show');
+    }
+
+    // ==================== NAVIGATION & UI WIRING ====================
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      activeScreen = id;
+      if (id === 'screenGame') {
+        setTimeout(resizeCanvas, 20);
+      }
+    }
+
+    function hideAllOverlays() {
+      document.querySelectorAll('.overlay').forEach((o) => o.classList.remove('show'));
+      if (state) state.paused = false;
+    }
+
+    function wireSegGroup(groupId, onSelect) {
+      const grp = document.getElementById(groupId);
+      grp.addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        grp.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        onSelect(btn.dataset.val);
+      });
+    }
+
+    function syncSetupUI() {
+      document.getElementById('cpuDiffWrap').style.display = config.matchType === 'cpu' ? 'block' : 'none';
+      const p2Input = document.getElementById('inputP2');
+      const p2Label = document.getElementById('p2BoxLabel');
+      if (config.matchType === 'cpu') {
+        p2Label.textContent = 'CPU Opponent';
+        p2Input.disabled = true;
+        p2Input.value = config.cpuDiff === 'easy' ? 'CPU Novice' : (config.cpuDiff === 'hard' ? 'CPU Champ' : 'CPU Pro');
+      } else {
+        p2Label.textContent = 'Player 2';
+        p2Input.disabled = false;
+        if (p2Input.value.startsWith('CPU ')) p2Input.value = 'Player 2';
+      }
+
+      const showCheckout = config.gameMode === '501' || config.gameMode === '301';
+      document.getElementById('grpOutRule').style.display = showCheckout ? 'grid' : 'none';
+    }
+
+    wireSegGroup('grpMatchType', (val) => { config.matchType = val; syncSetupUI(); });
+    wireSegGroup('grpCpuDiff', (val) => { config.cpuDiff = val; syncSetupUI(); });
+    wireSegGroup('grpGameMode', (val) => { config.gameMode = val; syncSetupUI(); });
+    wireSegGroup('grpOutRule', (val) => { config.outRule = val; });
+    wireSegGroup('grpLegs', (val) => { config.legsToWin = parseInt(val, 10) || 1; });
+    wireSegGroup('grpControl', (val) => { config.controlMode = val; });
+
+    // Title buttons
+    document.getElementById('btnQuick2P').addEventListener('click', () => {
+      ensureAudio();
+      config.matchType = '2p';
+      config.gameMode = '501';
+      config.outRule = 'straight';
+      config.legsToWin = 1;
+      syncSetupUI();
+      initMatch();
+    });
+
+    document.getElementById('btnOpenSetup').addEventListener('click', () => {
+      ensureAudio();
+      syncSetupUI();
+      showScreen('screenSetup');
+    });
+
+    document.getElementById('btnVsCpu').addEventListener('click', () => {
+      ensureAudio();
+      config.matchType = 'cpu';
+      document.querySelectorAll('#grpMatchType .seg-btn').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.val === 'cpu');
+      });
+      syncSetupUI();
+      showScreen('screenSetup');
+    });
+
+    document.getElementById('btnHowTo').addEventListener('click', () => {
+      document.getElementById('overlayHelp').classList.add('show');
+    });
+    document.getElementById('btnCloseHelp').addEventListener('click', hideAllOverlays);
+
+    document.getElementById('btnSetupBack').addEventListener('click', () => showScreen('screenTitle'));
+    document.getElementById('btnStartMatch').addEventListener('click', () => {
+      ensureAudio();
+      initMatch();
+    });
+
+    // Game HUD buttons
+    document.getElementById('btnGameMenu').addEventListener('click', () => {
+      if (!state) return;
+      state.paused = true;
+      document.getElementById('overlayPause').classList.add('show');
+    });
+
+    document.getElementById('btnToggleCtrl').addEventListener('click', () => {
+      config.controlMode = config.controlMode === 'flick' ? 'lock' : 'flick';
+      document.querySelectorAll('#grpControl .seg-btn').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.val === config.controlMode);
+      });
+      updateHudAll();
+      showCallout(config.controlMode === 'flick' ? 'SWIPE FLICK MODE' : 'AIM-LOCK MODE', '');
+    });
+
+    document.getElementById('btnToggleSound').addEventListener('click', () => {
+      soundMuted = !soundMuted;
+      updateHudAll();
+    });
+
+    // Overlay buttons
+    document.getElementById('btnNextTurn').addEventListener('click', () => {
+      ensureAudio();
+      advanceToNextPlayer();
+    });
+
+    document.getElementById('btnWinPrimary').addEventListener('click', (e) => {
+      ensureAudio();
+      if (e.currentTarget.dataset.action === 'nextleg') {
+        startNextLeg();
+      } else {
+        initMatch();
+      }
+    });
+
+    document.getElementById('btnWinSetup').addEventListener('click', () => {
+      clearCpuTimers();
+      hideAllOverlays();
+      showScreen('screenSetup');
+    });
+
+    document.getElementById('btnResume').addEventListener('click', hideAllOverlays);
+    document.getElementById('btnRestartLeg').addEventListener('click', () => {
+      ensureAudio();
+      initMatch();
+    });
+    document.getElementById('btnQuitTitle').addEventListener('click', () => {
+      clearCpuTimers();
+      hideAllOverlays();
+      showScreen('screenTitle');
+    });
+
+    // Android hardware Back button handler
+    window.handleAndroidBack = function () {
+      const anyOpen = Array.from(document.querySelectorAll('.overlay')).some((o) => o.classList.contains('show'));
+      if (anyOpen) {
+        if (document.getElementById('overlayPause').classList.contains('show') ||
+            document.getElementById('overlayHelp').classList.contains('show')) {
+          hideAllOverlays();
+          return true;
+        }
+        return true;
+      }
+      if (activeScreen === 'screenSetup') {
+        showScreen('screenTitle');
+        return true;
+      }
+      if (activeScreen === 'screenGame') {
+        if (state) state.paused = true;
+        document.getElementById('overlayPause').classList.add('show');
+        return true;
+      }
+      return false; // Allow Android to exit app on Title Screen
+    };
+
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
