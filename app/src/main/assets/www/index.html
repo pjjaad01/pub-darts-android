@@ -1292,6 +1292,112 @@
       flex-direction: column;
       gap: 9px;
     }
+
+    /* ================= WI-FI LAN MULTIPLAYER LOBBY ================= */
+    #screenLan {
+      padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+    }
+    .lan-code-box {
+      background: rgba(10, 18, 14, 0.92);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .lan-room-code {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #fef08a;
+      text-shadow: 0 0 14px rgba(250, 204, 21, 0.5);
+    }
+    .lan-ip-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 194, 73, 0.14);
+      border: 1px solid rgba(245, 194, 73, 0.45);
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: #a7f3d0;
+    }
+    .lan-wait-pulse {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      animation: pulseGlow 1.5s ease-in-out infinite alternate;
+    }
+    .lan-table-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+      min-height: 52px;
+    }
+    .lan-table-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(10, 18, 14, 0.88);
+      border: 1.5px solid #486357;
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .lan-table-info {
+      text-align: left;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cream);
+    }
+    .lan-table-info small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #9bb8a8;
+      font-family: monospace;
+    }
+    .lan-ip-row {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .lan-status {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(16, 28, 22, 0.92);
+      border: 1px solid #4c6c5d;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d6cbb7;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .lan-status.err {
+      border-color: #ef4444;
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.35);
+    }
+    .lan-status.ok {
+      border-color: #22c55e;
+      color: #bbf7d0;
+      background: rgba(20, 83, 45, 0.38);
+    }
+    .btn-wifi {
+      background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 13px 16px;
+      font-size: 14px;
+      border: 2px solid #93c5fd;
+      box-shadow: 0 4px 0 #172554, 0 8px 16px rgba(0, 0, 0, 0.45);
+    }
   </style>
 </head>
 <body class="pub-bg">
@@ -1303,7 +1409,7 @@
     <div class="pub-sign">
       <div class="pub-sign-est">The Crown &amp; Oche</div>
       <div class="pub-sign-title">PUB DARTS PRO</div>
-      <div class="pub-sign-sub">2-Player Pass &amp; Play · 501 · Cricket · Clock</div>
+      <div class="pub-sign-sub">Wi-Fi LAN · Pass &amp; Play · 501 · Cricket</div>
     </div>
 
     <div class="title-showcase">
@@ -1314,7 +1420,8 @@
     </div>
 
     <div class="title-actions">
-      <button class="btn btn-primary" id="btnQuick2P">Quick 2-Player 501</button>
+      <button class="btn btn-primary" id="btnQuick2P">Quick 2P Pass &amp; Play (501)</button>
+      <button class="btn btn-wifi" id="btnOpenWifi">📡 2-Player Wi-Fi Match (LAN)</button>
       <button class="btn btn-gold" id="btnOpenSetup">Match Setup &amp; Modes</button>
       <div class="btn-row">
         <button class="btn btn-chalk" id="btnVsCpu">1P vs CPU</button>
@@ -1322,7 +1429,87 @@
       </div>
     </div>
 
-    <div class="version-note">Offline Android Edition · v1.6</div>
+    <div class="version-note">Offline &amp; Wi-Fi Android Edition · v1.7</div>
+  </section>
+
+  <!-- ================= WI-FI LAN MULTIPLAYER LOBBY ================= -->
+  <section id="screenLan" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" id="btnLanBack">← Back</button>
+      <div class="screen-heading">Wi-Fi 2-Player</div>
+      <div style="width:62px"></div>
+    </div>
+
+    <div class="setup-scroll">
+      <div class="card">
+        <div class="card-label">Your Name &amp; Role</div>
+        <input type="text" id="lanMyName" class="name-input" value="Player" maxlength="12" placeholder="Enter your name" style="margin-bottom:9px;" />
+        <div class="seg-group seg-2" id="grpLanTab">
+          <button class="seg-btn selected" data-val="host">Host Table<small>Player 1 (Red)</small></button>
+          <button class="seg-btn" data-val="join">Join Table<small>Player 2 (Blue)</small></button>
+        </div>
+      </div>
+
+      <!-- HOST PANE -->
+      <div id="lanHostPane">
+        <div class="card">
+          <div class="card-label">Match Rules (Host Controls)</div>
+          <div class="seg-group seg-4" id="grpLanMode">
+            <button class="seg-btn selected" data-val="501">501</button>
+            <button class="seg-btn" data-val="301">301</button>
+            <button class="seg-btn" data-val="cricket">Cricket</button>
+            <button class="seg-btn" data-val="clock">Clock</button>
+          </div>
+          <div class="seg-group seg-2" id="grpLanOut" style="margin-top:8px;">
+            <button class="seg-btn selected" data-val="straight">Straight Out</button>
+            <button class="seg-btn" data-val="double">Double Out</button>
+          </div>
+          <div class="seg-group seg-3" id="grpLanLegs" style="margin-top:8px;">
+            <button class="seg-btn selected" data-val="1">1 Leg</button>
+            <button class="seg-btn" data-val="2">First to 2</button>
+            <button class="seg-btn" data-val="3">First to 3</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px;">
+          <div class="card-label">Local Wi-Fi Host</div>
+          <button class="btn btn-primary" id="btnLanStartHost" style="width:100%;">Start Wi-Fi Table</button>
+          <div id="lanHostingBox" class="lan-code-box" style="display:none;">
+            <div style="font-size:10px; letter-spacing:2px; color:#a7c4b5; font-weight:800;">ROOM CODE</div>
+            <div class="lan-room-code" id="lanRoomCodeText">----</div>
+            <div class="lan-ip-pill" id="lanHostIpText">Waiting for Wi-Fi IP...</div>
+            <div class="lan-wait-pulse">📡 Waiting for Player 2 on the same Wi-Fi...</div>
+            <button class="btn btn-chalk" id="btnLanCancelHost" style="width:100%; margin-top:10px; padding:9px;">Cancel Host</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JOIN PANE -->
+      <div id="lanJoinPane" style="display:none;">
+        <div class="card">
+          <div class="card-label">
+            <span>Nearby Wi-Fi Tables</span>
+            <button class="icon-btn" id="btnLanRescan" style="padding:3px 8px; font-size:10px;">↻ Scan</button>
+          </div>
+          <div class="lan-table-list" id="lanTableList">
+            <div style="font-size:12px; color:#9bb8a8; text-align:center; padding:10px 4px;">
+              Scanning same Wi-Fi network for hosted games...
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px;">
+          <div class="card-label">Direct Connect by IP (Fallback)</div>
+          <div class="lan-ip-row">
+            <input type="text" id="lanManualIp" class="name-input" placeholder="e.g. 192.168.1.42" inputmode="decimal" />
+            <input type="number" id="lanManualPort" class="name-input" value="8989" />
+          </div>
+          <button class="btn btn-wifi" id="btnLanConnectIp" style="width:100%; padding:11px;">Connect to Host</button>
+        </div>
+      </div>
+
+      <div class="lan-status" id="lanStatusBox">Connect both Android phones to the same Wi-Fi network (or mobile hotspot).</div>
+    </div>
   </section>
 
   <!-- ================= MATCH SETUP SCREEN ================= -->
@@ -2239,38 +2426,61 @@
       const now = ctx.currentTime;
       const boost = intensity || 1.0;
 
-      // Realistic warm low-frequency "lub-dub" double heartbeat thump
+      // Phone-speaker audible dramatic "BA-BUM" heartbeat:
+      // Mobile micro-speakers cut off below ~180Hz, so we layer warm 110–380Hz body + soft muffled thump!
       const beats = [
-        { offset: 0.00, fStart: 62, fEnd: 34, dur: 0.14, vol: 0.34 * boost }, // LUB
-        { offset: 0.21, fStart: 74, fEnd: 38, dur: 0.12, vol: 0.24 * boost }  // DUB
+        { offset: 0.00, f1: 195, f1End: 98,  f2: 330, f2End: 170, dur: 0.145, vol: 0.58 * boost, noiseVol: 0.36 * boost }, // LUB
+        { offset: 0.22, f1: 235, f1End: 118, f2: 390, f2End: 205, dur: 0.125, vol: 0.44 * boost, noiseVol: 0.26 * boost }  // DUB
       ];
       beats.forEach((b) => {
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(b.fStart, now + b.offset);
-        osc.frequency.exponentialRampToValueAtTime(b.fEnd, now + b.offset + b.dur);
-
-        const sub = ctx.createOscillator();
-        sub.type = 'triangle';
-        sub.frequency.setValueAtTime(b.fStart * 1.5, now + b.offset);
-        sub.frequency.exponentialRampToValueAtTime(b.fEnd * 1.2, now + b.offset + b.dur);
-
         const lp = ctx.createBiquadFilter();
         lp.type = 'lowpass';
-        lp.frequency.value = 145;
+        lp.frequency.value = 640;
 
         const g = ctx.createGain();
         g.gain.setValueAtTime(0.001, now + b.offset);
-        g.gain.linearRampToValueAtTime(b.vol, now + b.offset + 0.022);
+        g.gain.linearRampToValueAtTime(b.vol, now + b.offset + 0.018);
         g.gain.exponentialRampToValueAtTime(0.001, now + b.offset + b.dur);
 
-        osc.connect(lp);
-        sub.connect(lp);
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(b.f1, now + b.offset);
+        osc1.frequency.exponentialRampToValueAtTime(b.f1End, now + b.offset + b.dur);
+
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(b.f2, now + b.offset);
+        osc2.frequency.exponentialRampToValueAtTime(b.f2End, now + b.offset + b.dur);
+
+        const g2 = ctx.createGain();
+        g2.gain.value = 0.48;
+
+        osc1.connect(lp);
+        osc2.connect(g2).connect(lp);
         lp.connect(g).connect(ctx.destination);
-        osc.start(now + b.offset);
-        sub.start(now + b.offset);
-        osc.stop(now + b.offset + b.dur + 0.03);
-        sub.stop(now + b.offset + b.dur + 0.03);
+        osc1.start(now + b.offset);
+        osc2.start(now + b.offset);
+        osc1.stop(now + b.offset + b.dur + 0.03);
+        osc2.stop(now + b.offset + b.dur + 0.03);
+
+        // Short muffled chest-thump transient so it punches through phone speakers
+        const nLen = Math.floor(ctx.sampleRate * 0.045);
+        const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+        const nd = nBuf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) {
+          nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.3));
+        }
+        const nSrc = ctx.createBufferSource();
+        nSrc.buffer = nBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 280;
+        bp.Q.value = 1.6;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(b.noiseVol, now + b.offset);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + b.offset + 0.045);
+        nSrc.connect(bp).connect(ng).connect(ctx.destination);
+        nSrc.start(now + b.offset);
       });
     }
 
@@ -2281,7 +2491,7 @@
 
     // ==================== CONFIG & GAME STATE ====================
     const config = {
-      matchType: '2p',       // '2p' | 'cpu'
+      matchType: '2p',       // '2p' | 'cpu' | 'wifi'
       cpuDiff: 'medium',     // 'easy' | 'medium' | 'hard'
       gameMode: '501',       // '501' | '301' | 'cricket' | 'clock'
       outRule: 'straight',   // 'straight' | 'double'
@@ -2290,6 +2500,49 @@
       p1Name: 'Player 1',
       p2Name: 'Player 2'
     };
+
+    // Wi-Fi Local Network Multiplayer state (powered by Android LanMultiplayer.kt)
+    const lan = {
+      connected: false,
+      hosting: false,
+      role: null,        // 'p1' (host) | 'p2' (guest)
+      myIdx: 0,          // 0 for host, 1 for guest
+      tab: 'host',       // 'host' | 'join'
+      discovered: {},    // name -> { name, host, port }
+      roomCode: ''
+    };
+
+    function hasLanBridge() {
+      return typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
+    }
+
+    function lanSend(obj) {
+      if (lan.connected && hasLanBridge()) {
+        try {
+          window.AndroidBridge.sendMessage(JSON.stringify(obj));
+        } catch (_) {}
+      }
+    }
+
+    function lanDisconnectAll() {
+      lan.connected = false;
+      lan.hosting = false;
+      lan.role = null;
+      lan.discovered = {};
+      if (hasLanBridge()) {
+        try { window.AndroidBridge.disconnect(); } catch (_) {}
+      }
+    }
+
+    function isLocalPlayersTurn() {
+      if (!state) return false;
+      const cur = state.players[state.currentPlayer];
+      if (cur.isCpu) return false;
+      if (config.matchType === 'wifi') {
+        return state.currentPlayer === lan.myIdx;
+      }
+      return true;
+    }
 
     let state = null;
     let activeScreen = 'screenTitle';
@@ -2328,14 +2581,24 @@
       });
     }
 
-    function initMatch() {
+    function initMatch(wifiOverride) {
       clearCpuTimers();
-      const p1Name = (document.getElementById('inputP1').value || '').trim() || 'Player 1';
-      let p2Name = (document.getElementById('inputP2').value || '').trim();
-      if (config.matchType === 'cpu') {
-        p2Name = config.cpuDiff === 'easy' ? 'CPU Novice' : (config.cpuDiff === 'hard' ? 'CPU Champ' : 'CPU Pro');
-      } else if (!p2Name) {
-        p2Name = 'Player 2';
+      let p1Name, p2Name;
+      if (wifiOverride) {
+        config.matchType = 'wifi';
+        config.gameMode = wifiOverride.gameMode || config.gameMode;
+        config.outRule = wifiOverride.outRule || config.outRule;
+        config.legsToWin = wifiOverride.legsToWin || config.legsToWin;
+        p1Name = wifiOverride.p1Name || 'Host (P1)';
+        p2Name = wifiOverride.p2Name || 'Guest (P2)';
+      } else {
+        p1Name = (document.getElementById('inputP1').value || '').trim() || 'Player 1';
+        p2Name = (document.getElementById('inputP2').value || '').trim();
+        if (config.matchType === 'cpu') {
+          p2Name = config.cpuDiff === 'easy' ? 'CPU Novice' : (config.cpuDiff === 'hard' ? 'CPU Champ' : 'CPU Pro');
+        } else if (!p2Name) {
+          p2Name = 'Player 2';
+        }
       }
       config.p1Name = p1Name;
       config.p2Name = p2Name;
@@ -2708,7 +2971,7 @@
 
       if (state.dartsLeft <= 0) {
         state.turnEnded = true;
-        const delay = isBigFish ? 4450 : (isTripleBull ? 4150 : (is180 ? 3450 : (p.isCpu ? 1050 : 850)));
+        const delay = isBigFish ? 4450 : (isTripleBull ? 4150 : (is180 ? 3450 : (config.matchType === 'wifi' ? 1150 : (p.isCpu ? 1050 : 850))));
         setTimeout(() => {
           if (!state || state.legOver || state.matchOver) return;
           if (config.matchType === '2p') {
@@ -2719,7 +2982,7 @@
         }, delay);
       } else if (p.isCpu) {
         scheduleCpuDart();
-      } else if (config.gameMode === 'clock' && !busted) {
+      } else if (config.gameMode === 'clock' && !busted && isLocalPlayersTurn()) {
         // Gently nudge aim to new clock target if player is in Aim-Lock or just advanced
         setDefaultAimForTurn();
       }
@@ -2738,6 +3001,10 @@
       state.flyingDart = null;
       setDefaultAimForTurn();
       updateHudAll();
+      if (config.matchType === 'wifi') {
+        const cur = state.players[state.currentPlayer];
+        showCallout(state.currentPlayer === lan.myIdx ? 'YOUR TURN!' : (cur.name + '\'S TURN'), '');
+      }
       maybeStartCpuTurn();
     }
 
@@ -2814,16 +3081,28 @@
     }
 
     // ==================== LAUNCH & FLIGHT ANIMATION ====================
-    function launchDart(targetNx, targetNy) {
+    function launchDart(targetNx, targetNy, isRemote) {
       if (!state || state.flyingDart || state.turnEnded || state.paused) return;
+      const clampedNx = clamp(targetNx, -1.04, 1.04);
+      const clampedNy = clamp(targetNy, -1.04, 1.04);
+
+      // Broadcast our throw to the remote Wi-Fi phone immediately!
+      if (!isRemote && config.matchType === 'wifi' && state.currentPlayer === lan.myIdx) {
+        lanSend({ kind: 'throw', nx: clampedNx, ny: clampedNy, playerIdx: state.currentPlayer });
+      }
+      if (isRemote) {
+        state.aimNx = clamp(clampedNx, -0.92, 0.92);
+        state.aimNy = clamp(clampedNy, -0.92, 0.92);
+      }
+
       const startPt = getHandAnchorCanvas();
       playWhoosh();
       state.handThrowTimer = 0.28;
       state.flyingDart = {
         startX: startPt.x,
         startY: startPt.y,
-        targetNx: clamp(targetNx, -1.04, 1.04),
-        targetNy: clamp(targetNy, -1.04, 1.04),
+        targetNx: clampedNx,
+        targetNy: clampedNy,
         t: 0,
         dur: 0.36,
         playerIdx: state.currentPlayer
@@ -3360,7 +3639,7 @@
       }
 
       // Vertical alignment sightline projecting from active channel up to the dartboard crosshair
-      if (!p.isCpu && !state.turnEnded && !state.legOver && !state.flyingDart) {
+      if (isLocalPlayersTurn() && !state.turnEnded && !state.legOver && !state.flyingDart) {
         const targetPt = boardNormToCanvas(state.aimNx, state.aimNy);
         const laneCx = ax + ch.colW * 0.5;
         ctx.save();
@@ -3379,8 +3658,8 @@
 
     function drawAimReticleAndLoupe() {
       if (!state || state.turnEnded || state.legOver || state.flyingDart) return;
+      if (!isLocalPlayersTurn()) return;
       const p = state.players[state.currentPlayer];
-      if (p.isCpu) return;
 
       const sway = getCurrentSwayOffset();
       const rx = clamp(state.aimNx + sway.dx, -0.96, 0.96);
@@ -3583,7 +3862,7 @@
 
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.globalAlpha = p.isCpu ? 0.55 : (state.turnEnded ? 0.45 : 0.96);
+      ctx.globalAlpha = !isLocalPlayersTurn() ? 0.55 : (state.turnEnded ? 0.45 : 0.96);
       const drawX = anchor.x - targetW * 0.46;
       const drawY = layout.h - targetH + 14 + idleBob + pullBack + throwKick;
       ctx.drawImage(spr, drawX, drawY, targetW, targetH);
@@ -3812,6 +4091,8 @@
             });
             resolveDartHit(f.targetNx, f.targetNy, f.playerIdx);
           }
+        } else if (config.matchType === 'wifi' && remoteThrowQueue.length > 0) {
+          flushRemoteThrowQueue();
         }
 
         // Tension heartbeat when active player is sitting on a finishing double (D1–D20 or Bull 50)
@@ -3859,7 +4140,7 @@
 
     function onPointerDown(ev) {
       if (!state || state.paused || state.turnEnded || state.flyingDart || state.legOver) return;
-      if (state.players[state.currentPlayer].isCpu) return;
+      if (!isLocalPlayersTurn()) return;
       ensureAudio();
       ev.preventDefault();
 
@@ -4176,6 +4457,8 @@
       const hint = document.getElementById('controlHint');
       if (cur.isCpu) {
         hint.textContent = cur.name + ' is lining up a throw...';
+      } else if (config.matchType === 'wifi' && !isLocalPlayersTurn()) {
+        hint.textContent = '📡 Watching ' + cur.name + ' throw over Wi-Fi...';
       } else if (config.controlMode === 'flick') {
         hint.textContent = 'Aim on board · Flick straight up inside a glowing channel!';
       } else {
@@ -4629,9 +4912,300 @@
     wireSegGroup('grpLegs', (val) => { config.legsToWin = parseInt(val, 10) || 1; });
     wireSegGroup('grpControl', (val) => { config.controlMode = val; });
 
+    // ==================== WI-FI LAN MULTIPLAYER CONTROLLER ====================
+    let lastWifiMatchSpec = null;
+    let remoteThrowQueue = [];
+
+    function setLanStatus(msg, cls) {
+      const box = document.getElementById('lanStatusBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = 'lan-status' + (cls ? ' ' + cls : '');
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function renderDiscoveredTables() {
+      const list = document.getElementById('lanTableList');
+      const items = Object.values(lan.discovered);
+      if (items.length === 0) {
+        list.innerHTML = '<div style="font-size:12px; color:#9bb8a8; text-align:center; padding:10px 4px;">Scanning same Wi-Fi network for hosted games...</div>';
+        return;
+      }
+      list.innerHTML = items.map((s) => `
+        <div class="lan-table-item">
+          <div class="lan-table-info">
+            ${escapeHtml(s.name)}
+            <small>${escapeHtml(s.host)}:${s.port}</small>
+          </div>
+          <button class="btn btn-gold lan-join-btn" data-host="${escapeHtml(s.host)}" data-port="${s.port}" style="padding:8px 14px; font-size:12px;">JOIN</button>
+        </div>
+      `).join('');
+    }
+
+    function openLanLobby() {
+      clearCpuTimers();
+      hideAllOverlays();
+      lanDisconnectAll();
+      remoteThrowQueue = [];
+      document.getElementById('lanHostingBox').style.display = 'none';
+      document.getElementById('btnLanStartHost').style.display = 'inline-flex';
+      const p1Cur = (document.getElementById('inputP1').value || '').trim();
+      const nameEl = document.getElementById('lanMyName');
+      if (nameEl.value === 'Player' && p1Cur) nameEl.value = p1Cur;
+
+      if (!hasLanBridge()) {
+        setLanStatus('Wi-Fi LAN bridge requires the Android APK build.', 'err');
+      } else {
+        const ip = window.AndroidBridge.getLocalIp ? window.AndroidBridge.getLocalIp() : '';
+        setLanStatus(ip ? ('Connected to Wi-Fi (' + ip + '). Host or Join on the same network!') : 'Connect both Android phones to the same Wi-Fi network (or hotspot).', '');
+      }
+      showScreen('screenLan');
+      if (lan.tab === 'join' && hasLanBridge()) {
+        lan.discovered = {};
+        renderDiscoveredTables();
+        window.AndroidBridge.startDiscovery();
+      }
+    }
+
+    function flushRemoteThrowQueue() {
+      if (!state || state.flyingDart || state.turnEnded || state.legOver || remoteThrowQueue.length === 0) return;
+      const next = remoteThrowQueue[0];
+      if (next.playerIdx === state.currentPlayer) {
+        remoteThrowQueue.shift();
+        launchDart(next.nx, next.ny, true);
+      }
+    }
+
+    window.onLanEvent = function (ev) {
+      if (!ev || !ev.type) return;
+
+      if (ev.type === 'hosting') {
+        lan.hosting = true;
+        document.getElementById('btnLanStartHost').style.display = 'none';
+        document.getElementById('lanHostingBox').style.display = 'block';
+        document.getElementById('lanRoomCodeText').textContent = ev.roomCode || lan.roomCode;
+        document.getElementById('lanHostIpText').textContent = (ev.ip ? (ev.ip + ' : ' + ev.port) : ('Port ' + ev.port + ' (Check Wi-Fi)'));
+        setLanStatus('Table open! Player 2 can tap your table in Join or enter ' + (ev.ip || 'your IP') + ':' + ev.port, 'ok');
+        return;
+      }
+
+      if (ev.type === 'discoveryStarted') {
+        setLanStatus('Scanning local Wi-Fi for Pub Darts Pro tables...', '');
+        return;
+      }
+
+      if (ev.type === 'discoveryError') {
+        setLanStatus(ev.message || 'Wi-Fi scan unavailable — use Direct IP below.', 'err');
+        return;
+      }
+
+      if (ev.type === 'serviceFound') {
+        lan.discovered[ev.name] = { name: ev.name, host: ev.host, port: ev.port };
+        renderDiscoveredTables();
+        setLanStatus('Found ' + Object.keys(lan.discovered).length + ' table(s) on Wi-Fi! Tap JOIN.', 'ok');
+        return;
+      }
+
+      if (ev.type === 'serviceLost') {
+        delete lan.discovered[ev.name];
+        renderDiscoveredTables();
+        return;
+      }
+
+      if (ev.type === 'connected') {
+        lan.connected = true;
+        lan.hosting = false;
+        lan.role = ev.role; // 'p1' or 'p2'
+        lan.myIdx = ev.role === 'p1' ? 0 : 1;
+        remoteThrowQueue = [];
+        setLanStatus('Connected over Wi-Fi! Starting match...', 'ok');
+
+        const myName = (document.getElementById('lanMyName').value || '').trim() || (lan.myIdx === 0 ? 'Host (P1)' : 'Guest (P2)');
+        if (lan.role === 'p2') {
+          lanSend({ kind: 'hello', name: myName });
+        }
+        return;
+      }
+
+      if (ev.type === 'message') {
+        let msg = null;
+        try { msg = JSON.parse(ev.payload); } catch (_) { return; }
+        if (!msg || !msg.kind) return;
+
+        if (msg.kind === 'hello' && lan.role === 'p1') {
+          const hostName = (document.getElementById('lanMyName').value || '').trim() || 'Player 1';
+          const guestName = (msg.name || '').trim() || 'Player 2';
+          const spec = {
+            kind: 'startMatch',
+            p1Name: hostName,
+            p2Name: guestName,
+            gameMode: config.gameMode,
+            outRule: config.outRule,
+            legsToWin: config.legsToWin
+          };
+          lastWifiMatchSpec = spec;
+          lanSend(spec);
+          initMatch(spec);
+          showCallout('WI-FI MATCH LIVE · YOUR TURN!', 'mega');
+          return;
+        }
+
+        if (msg.kind === 'startMatch') {
+          lastWifiMatchSpec = msg;
+          initMatch(msg);
+          showCallout('WI-FI MATCH LIVE!', 'mega');
+          return;
+        }
+
+        if (msg.kind === 'throw') {
+          if (state && !state.flyingDart && !state.turnEnded && !state.legOver && msg.playerIdx === state.currentPlayer) {
+            launchDart(msg.nx, msg.ny, true);
+          } else {
+            remoteThrowQueue.push({ nx: msg.nx, ny: msg.ny, playerIdx: msg.playerIdx });
+          }
+          return;
+        }
+
+        if (msg.kind === 'nextLeg') {
+          remoteThrowQueue = [];
+          startNextLeg();
+          return;
+        }
+
+        if (msg.kind === 'rematch') {
+          remoteThrowQueue = [];
+          if (lastWifiMatchSpec) initMatch(lastWifiMatchSpec);
+          return;
+        }
+
+        if (msg.kind === 'quit') {
+          lanDisconnectAll();
+          hideAllOverlays();
+          showScreen('screenLan');
+          setLanStatus('Opponent left the Wi-Fi match.', 'err');
+          return;
+        }
+        return;
+      }
+
+      if (ev.type === 'disconnected') {
+        const wasInGame = activeScreen === 'screenGame' && config.matchType === 'wifi';
+        lan.connected = false;
+        lan.hosting = false;
+        remoteThrowQueue = [];
+        if (wasInGame) {
+          hideAllOverlays();
+          showScreen('screenLan');
+          setLanStatus('Wi-Fi connection lost. Reconnect to play again!', 'err');
+        }
+        return;
+      }
+
+      if (ev.type === 'error') {
+        lan.hosting = false;
+        document.getElementById('lanHostingBox').style.display = 'none';
+        document.getElementById('btnLanStartHost').style.display = 'inline-flex';
+        setLanStatus(ev.message || 'Wi-Fi connection error.', 'err');
+      }
+    };
+
+    // Wi-Fi Lobby controls
+    wireSegGroup('grpLanTab', (val) => {
+      lan.tab = val;
+      document.getElementById('lanHostPane').style.display = val === 'host' ? 'block' : 'none';
+      document.getElementById('lanJoinPane').style.display = val === 'join' ? 'block' : 'none';
+      if (hasLanBridge()) {
+        if (val === 'join') {
+          lanDisconnectAll();
+          document.getElementById('lanHostingBox').style.display = 'none';
+          document.getElementById('btnLanStartHost').style.display = 'inline-flex';
+          lan.discovered = {};
+          renderDiscoveredTables();
+          window.AndroidBridge.startDiscovery();
+        } else {
+          window.AndroidBridge.stopDiscovery();
+        }
+      }
+    });
+
+    wireSegGroup('grpLanMode', (val) => {
+      config.gameMode = val;
+      document.getElementById('grpLanOut').style.display = (val === '501' || val === '301') ? 'grid' : 'none';
+    });
+    wireSegGroup('grpLanOut', (val) => { config.outRule = val; });
+    wireSegGroup('grpLanLegs', (val) => { config.legsToWin = parseInt(val, 10) || 1; });
+
+    document.getElementById('btnOpenWifi').addEventListener('click', () => {
+      ensureAudio();
+      openLanLobby();
+    });
+
+    document.getElementById('btnLanBack').addEventListener('click', () => {
+      lanDisconnectAll();
+      showScreen('screenTitle');
+    });
+
+    document.getElementById('btnLanStartHost').addEventListener('click', () => {
+      ensureAudio();
+      if (!hasLanBridge()) {
+        setLanStatus('Wi-Fi LAN hosting requires the Android APK.', 'err');
+        return;
+      }
+      lan.roomCode = generateRoomCode();
+      setLanStatus('Starting Wi-Fi table ' + lan.roomCode + '...', '');
+      window.AndroidBridge.startHost(lan.roomCode);
+    });
+
+    document.getElementById('btnLanCancelHost').addEventListener('click', () => {
+      lanDisconnectAll();
+      document.getElementById('lanHostingBox').style.display = 'none';
+      document.getElementById('btnLanStartHost').style.display = 'inline-flex';
+      setLanStatus('Hosting cancelled.', '');
+    });
+
+    document.getElementById('btnLanRescan').addEventListener('click', () => {
+      if (!hasLanBridge()) return;
+      lan.discovered = {};
+      renderDiscoveredTables();
+      window.AndroidBridge.startDiscovery();
+    });
+
+    document.getElementById('lanTableList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.lan-join-btn');
+      if (!btn || !hasLanBridge()) return;
+      ensureAudio();
+      const host = btn.dataset.host;
+      const port = parseInt(btn.dataset.port, 10) || 8989;
+      setLanStatus('Connecting to ' + host + ':' + port + '...', '');
+      window.AndroidBridge.connectToHost(host, port);
+    });
+
+    document.getElementById('btnLanConnectIp').addEventListener('click', () => {
+      ensureAudio();
+      if (!hasLanBridge()) {
+        setLanStatus('Wi-Fi LAN joining requires the Android APK.', 'err');
+        return;
+      }
+      const host = (document.getElementById('lanManualIp').value || '').trim();
+      const port = parseInt(document.getElementById('lanManualPort').value, 10) || 8989;
+      if (!host) {
+        setLanStatus('Enter the Host phone IP address first (e.g. 192.168.1.42).', 'err');
+        return;
+      }
+      setLanStatus('Connecting to ' + host + ':' + port + '...', '');
+      window.AndroidBridge.connectToHost(host, port);
+    });
+
     // Title buttons
     document.getElementById('btnQuick2P').addEventListener('click', () => {
       ensureAudio();
+      lanDisconnectAll();
       config.matchType = '2p';
       config.gameMode = '501';
       config.outRule = 'straight';
@@ -4642,12 +5216,15 @@
 
     document.getElementById('btnOpenSetup').addEventListener('click', () => {
       ensureAudio();
+      lanDisconnectAll();
+      if (config.matchType === 'wifi') config.matchType = '2p';
       syncSetupUI();
       showScreen('screenSetup');
     });
 
     document.getElementById('btnVsCpu').addEventListener('click', () => {
       ensureAudio();
+      lanDisconnectAll();
       config.matchType = 'cpu';
       document.querySelectorAll('#grpMatchType .seg-btn').forEach((b) => {
         b.classList.toggle('selected', b.dataset.val === 'cpu');
@@ -4719,14 +5296,27 @@
     document.getElementById('btnWinPrimary').addEventListener('click', (e) => {
       ensureAudio();
       if (e.currentTarget.dataset.action === 'nextleg') {
+        if (config.matchType === 'wifi') lanSend({ kind: 'nextLeg' });
         startNextLeg();
       } else {
-        initMatch();
+        if (config.matchType === 'wifi' && lastWifiMatchSpec) {
+          lanSend({ kind: 'rematch' });
+          initMatch(lastWifiMatchSpec);
+        } else {
+          initMatch();
+        }
       }
     });
 
     document.getElementById('btnWinSetup').addEventListener('click', () => {
       clearCpuTimers();
+      if (config.matchType === 'wifi') {
+        lanSend({ kind: 'quit' });
+        lanDisconnectAll();
+        hideAllOverlays();
+        openLanLobby();
+        return;
+      }
       hideAllOverlays();
       showScreen('screenSetup');
     });
@@ -4734,10 +5324,19 @@
     document.getElementById('btnResume').addEventListener('click', hideAllOverlays);
     document.getElementById('btnRestartLeg').addEventListener('click', () => {
       ensureAudio();
-      initMatch();
+      if (config.matchType === 'wifi' && lastWifiMatchSpec) {
+        lanSend({ kind: 'rematch' });
+        initMatch(lastWifiMatchSpec);
+      } else {
+        initMatch();
+      }
     });
     document.getElementById('btnQuitTitle').addEventListener('click', () => {
       clearCpuTimers();
+      if (config.matchType === 'wifi') {
+        lanSend({ kind: 'quit' });
+        lanDisconnectAll();
+      }
       hideAllOverlays();
       showScreen('screenTitle');
     });
@@ -4751,6 +5350,11 @@
           hideAllOverlays();
           return true;
         }
+        return true;
+      }
+      if (activeScreen === 'screenLan') {
+        lanDisconnectAll();
+        showScreen('screenTitle');
         return true;
       }
       if (activeScreen === 'screenSetup') {

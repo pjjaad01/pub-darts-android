@@ -15,10 +15,12 @@ import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import org.json.JSONObject
 
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
+    private lateinit var lan: LanMultiplayer
 
     private inner class HapticsBridge {
         @JavascriptInterface
@@ -42,6 +44,43 @@ class MainActivity : Activity() {
         }
     }
 
+    private inner class LanJsBridge {
+        @JavascriptInterface
+        fun startHost(roomCode: String) {
+            lan.startHost(roomCode)
+        }
+
+        @JavascriptInterface
+        fun startDiscovery() {
+            lan.startDiscovery()
+        }
+
+        @JavascriptInterface
+        fun stopDiscovery() {
+            lan.stopDiscovery()
+        }
+
+        @JavascriptInterface
+        fun connectToHost(host: String, port: Int) {
+            lan.connectToHost(host, port)
+        }
+
+        @JavascriptInterface
+        fun sendMessage(jsonPayload: String) {
+            lan.sendMessage(jsonPayload)
+        }
+
+        @JavascriptInterface
+        fun disconnect() {
+            lan.stopAll()
+        }
+
+        @JavascriptInterface
+        fun getLocalIp(): String {
+            return lan.getLocalIpv4()
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,13 +99,31 @@ class MainActivity : Activity() {
             settings.builtInZoomControls = false
             settings.displayZoomControls = false
             settings.cacheMode = WebSettings.LOAD_NO_CACHE
-            addJavascriptInterface(HapticsBridge(), "AndroidHaptics")
             webChromeClient = WebChromeClient()
             webViewClient = WebViewClient()
         }
 
+        lan = LanMultiplayer(this) { eventJson ->
+            emitLanToJs(eventJson)
+        }
+
+        webView.addJavascriptInterface(HapticsBridge(), "AndroidHaptics")
+        webView.addJavascriptInterface(LanJsBridge(), "AndroidBridge")
+
         setContentView(webView)
         webView.loadUrl("file:///android_asset/www/index.html")
+    }
+
+    private fun emitLanToJs(json: String) {
+        val quoted = JSONObject.quote(json)
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(
+                    "window.onLanEvent && window.onLanEvent(JSON.parse($quoted));",
+                    null
+                )
+            }
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -96,6 +153,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        lan.shutdown()
         webView.destroy()
         super.onDestroy()
     }
