@@ -1180,6 +1180,93 @@
       100% { transform: scale(1.2) translateY(-22px); opacity: 0; }
     }
 
+    /* ================= TRIPLE BULLSEYE (150 BULL·BULL·BULL) SPECTACLE ================= */
+    .triplebull-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      pointer-events: none;
+      z-index: 36;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, rgba(220, 38, 38, 0.28) 0%, rgba(245, 158, 11, 0.14) 38%, rgba(12, 6, 6, 0.5) 76%, transparent 100%);
+    }
+    .triplebull-overlay.active {
+      display: flex;
+      animation: tripleBullLifecycle 4.0s ease-in-out forwards;
+    }
+    .triplebull-rings {
+      position: absolute;
+      width: 92vw;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: repeating-radial-gradient(
+        circle,
+        rgba(239, 68, 68, 0.34) 0px 14px,
+        rgba(22, 163, 74, 0.24) 14px 28px,
+        rgba(250, 204, 21, 0.12) 28px 42px
+      );
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 48%, rgba(0,0,0,0) 74%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 48%, rgba(0,0,0,0) 74%);
+      animation: bigFishHalo 4.0s ease-out forwards;
+    }
+    .triplebull-svg {
+      position: relative;
+      width: clamp(118px, 34vw, 158px);
+      height: auto;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 26px rgba(239, 68, 68, 0.9));
+      animation: nineTrophyPop 4.0s cubic-bezier(0.18, 1.35, 0.32, 1) forwards;
+    }
+    .triplebull-num {
+      position: relative;
+      margin-top: -4px;
+      font-family: Impact, Georgia, 'Arial Black', serif;
+      font-size: clamp(84px, 25vw, 124px);
+      font-weight: 900;
+      letter-spacing: 3px;
+      line-height: 0.92;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef08a 24%, #ef4444 54%, #991b1b 78%, #fde047 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 2.5px #450a0a;
+      filter: drop-shadow(0 6px 0 #2a0606) drop-shadow(0 0 28px rgba(239, 68, 68, 0.95));
+      animation: gold180Pop 4.0s cubic-bezier(0.18, 1.3, 0.35, 1) forwards;
+    }
+    .triplebull-title {
+      position: relative;
+      margin-top: 6px;
+      padding: 7px 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%);
+      border: 2.5px solid #fde047;
+      font-family: Georgia, serif;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 2.4px;
+      color: #fef9c3;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 24px rgba(239, 68, 68, 0.8);
+    }
+    .triplebull-sub {
+      position: relative;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fde68a;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
+    @keyframes tripleBullLifecycle {
+      0%   { opacity: 0; }
+      9%   { opacity: 1; }
+      76%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
     .modal-actions {
       display: flex;
       flex-direction: column;
@@ -1215,7 +1302,7 @@
       </div>
     </div>
 
-    <div class="version-note">Offline Android Edition · v1.4</div>
+    <div class="version-note">Offline Android Edition · v1.5</div>
   </section>
 
   <!-- ================= MATCH SETUP SCREEN ================= -->
@@ -1479,6 +1566,40 @@
     </svg>
     <div class="ninedarter-main" id="nineDarterMain">9 DARTER!</div>
     <div class="ninedarter-ribbon" id="nineDarterSub">★ PERFECT 501 LEG · LEGENDARY ★</div>
+  </div>
+
+  <!-- ================= TRIPLE BULLSEYE (150 BULL·BULL·BULL) SPECTACLE ================= -->
+  <div class="triplebull-overlay" id="overlayTripleBull" aria-hidden="true">
+    <div class="triplebull-rings"></div>
+    <svg class="triplebull-svg" viewBox="0 0 160 150" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer Green Bull Ring -->
+      <circle cx="80" cy="82" r="52" fill="#15803d" stroke="#fde047" stroke-width="4"/>
+      <circle cx="80" cy="82" r="38" fill="#166534" stroke="#86efac" stroke-width="2" opacity="0.7"/>
+      <!-- Inner Red Bullseye -->
+      <circle cx="80" cy="82" r="24" fill="#dc2626" stroke="#fef08a" stroke-width="3.5"/>
+      <circle cx="80" cy="82" r="10" fill="#ef4444"/>
+      <!-- 3 Golden Darts buried dead-center in the Bullseye! -->
+      <!-- Left Dart -->
+      <g transform="translate(80,82) rotate(-38)">
+        <line x1="0" y1="0" x2="0" y2="-56" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="0,-68 -11,-46 0,-52 11,-46" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
+      </g>
+      <!-- Center Dart -->
+      <g transform="translate(80,82)">
+        <line x1="0" y1="0" x2="0" y2="-62" stroke="#fef08a" stroke-width="5.5" stroke-linecap="round"/>
+        <polygon points="0,-76 -12,-52 0,-58 12,-52" fill="#f59e0b" stroke="#fffbeb" stroke-width="2"/>
+      </g>
+      <!-- Right Dart -->
+      <g transform="translate(80,82) rotate(38)">
+        <line x1="0" y1="0" x2="0" y2="-56" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="0,-68 -11,-46 0,-52 11,-46" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
+      </g>
+      <!-- Center impact starburst -->
+      <circle cx="80" cy="82" r="6" fill="#fffbeb"/>
+    </svg>
+    <div class="triplebull-num">150</div>
+    <div class="triplebull-title">★ TRIPLE BULLSEYE! ★</div>
+    <div class="triplebull-sub" id="tripleBullSub">BULL · BULL · BULL — HAT TRICK!</div>
   </div>
 
   <!-- ================= HOW TO PLAY & ANIMATED DEMO OVERLAY ================= -->
@@ -2020,6 +2141,77 @@
       [0.15, 0.35, 0.55, 0.82, 1.05, 1.28, 1.55, 1.8, 2.02, 2.3, 2.6, 2.95, 3.3, 3.65].forEach((dl) => playFireworkPop(dl));
     }
 
+    function playTripleBullFanfare() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // 3 sharp ascending bullseye bell chimes (BULL! BULL! BULL!) -> G-major power brass blast!
+      const pings = [
+        { f: 783.99, t: 0.00, d: 0.20 }, // G5
+        { f: 987.77, t: 0.13, d: 0.20 }, // B5
+        { f: 1174.66, t: 0.26, d: 0.24 } // D6
+      ];
+      pings.forEach((p) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(p.f, now + p.t);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.24, now + p.t);
+        g.gain.exponentialRampToValueAtTime(0.001, now + p.t + p.d);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now + p.t);
+        osc.stop(now + p.t + p.d + 0.04);
+      });
+
+      const chord = [
+        { f: 392.00, t: 0.42, d: 1.25 }, // G4
+        { f: 587.33, t: 0.42, d: 1.25 }, // D5
+        { f: 783.99, t: 0.42, d: 1.25 }, // G5
+        { f: 987.77, t: 0.42, d: 1.25 }, // B5
+        { f: 1567.98, t: 0.58, d: 1.10 } // G6 sparkle
+      ];
+      chord.forEach((n) => {
+        ['sawtooth', 'triangle'].forEach((type, vi) => {
+          const osc = ctx.createOscillator();
+          osc.type = type;
+          osc.frequency.setValueAtTime(n.f * (vi === 0 ? 1 : 1.004), now + n.t);
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(2800, now + n.t);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, now + n.t);
+          g.gain.linearRampToValueAtTime(vi === 0 ? 0.08 : 0.12, now + n.t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(lp).connect(g).connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.05);
+        });
+      });
+
+      // Pub crowd roar
+      const dur = 2.9;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        const p = i / d.length;
+        const env = p < 0.12 ? (p / 0.12) : Math.pow(1 - (p - 0.12) / 0.88, 1.2);
+        d[i] = (Math.random() * 2 - 1) * env * 0.7;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1120;
+      bp.Q.value = 0.7;
+      const cg = ctx.createGain();
+      cg.gain.setValueAtTime(0.20, now);
+      src.connect(bp).connect(cg).connect(ctx.destination);
+      src.start(now);
+
+      [0.22, 0.50, 0.82, 1.15, 1.50, 1.88, 2.28].forEach((dl) => playFireworkPop(dl));
+    }
+
     // ==================== CONFIG & GAME STATE ====================
     const config = {
       matchType: '2p',       // '2p' | 'cpu'
@@ -2351,11 +2543,12 @@
         life: 1.0
       });
 
-      // Check legendary feats: Nine-Darter (Perfect Leg), The Big Fish (T20·T20·BULL = 170), and 180!
+      // Check legendary feats: Nine-Darter, The Big Fish (T20·T20·BULL = 170), Triple Bullseye (150), and 180!
       const hitThreeT20 = !busted && state.turnHits.length === 3 && state.turnHits.every((h) => h.num === 20 && h.mult === 3);
       const t20Count = state.turnHits.filter((h) => h.num === 20 && h.mult === 3).length;
       const innerBullCount = state.turnHits.filter((h) => h.num === 25 && h.points === 50).length;
       const isBigFish = !busted && state.turnHits.length === 3 && t20Count === 2 && innerBullCount === 1;
+      const isTripleBull = !busted && state.turnHits.length === 3 && innerBullCount === 3;
       const isNineDarter = legWon && config.gameMode === '501' && p.legDartsThrown === 9;
       const isSixDarter301 = legWon && config.gameMode === '301' && p.legDartsThrown === 6;
 
@@ -2374,6 +2567,10 @@
           p.tons++;
           calloutText = '';
           triggerBigFishCelebration(false);
+        } else if (isTripleBull) {
+          p.tons++;
+          calloutText = '';
+          triggerTripleBullCelebration(false);
         } else if (config.gameMode === '501' || config.gameMode === '301') {
           if (state.turnTotal >= 100) p.tons++;
           if (state.turnTotal > 140) {
@@ -2406,6 +2603,11 @@
           triggerBigFishCelebration(true);
           winFeatText = '🐟 THE BIG FISH — 170 CHECKOUT!';
           winModalDelay = 4400;
+        } else if (isTripleBull) {
+          calloutText = '';
+          triggerTripleBullCelebration(true);
+          winFeatText = '🎯 TRIPLE BULLSEYE — 150 CHECKOUT!';
+          winModalDelay = 4100;
         } else if (hitThreeT20 || state.turnTotal === 180) {
           is180 = true;
           calloutText = '';
@@ -2422,7 +2624,7 @@
         p.legsWon++;
         state.legOver = true;
         state.turnEnded = true;
-        if (!is180 && !isBigFish && !isNineDarter && !isSixDarter301) {
+        if (!is180 && !isBigFish && !isTripleBull && !isNineDarter && !isSixDarter301) {
           playFanfare(true);
           haptic(140);
           spawnConfetti();
@@ -2437,7 +2639,7 @@
 
       if (state.dartsLeft <= 0) {
         state.turnEnded = true;
-        const delay = isBigFish ? 4450 : (is180 ? 3450 : (p.isCpu ? 1050 : 850));
+        const delay = isBigFish ? 4450 : (isTripleBull ? 4150 : (is180 ? 3450 : (p.isCpu ? 1050 : 850)));
         setTimeout(() => {
           if (!state || state.legOver || state.matchOver) return;
           if (config.matchType === '2p') {
@@ -2663,6 +2865,12 @@
         ['#fde047', '#f59e0b', '#10b981', '#fef9c3'],
         ['#06b6d4', '#34d399', '#fef08a', '#ffffff']
       ];
+      const palettesBull = [
+        ['#ef4444', '#fde047', '#ffffff', '#f87171'],
+        ['#22c55e', '#fde047', '#86efac', '#ffffff'],
+        ['#dc2626', '#f59e0b', '#fef08a', '#ffffff'],
+        ['#ef4444', '#16a34a', '#fde047', '#ffffff']
+      ];
       const palettesNine = [
         ['#ffffff', '#fef9c3', '#fde047', '#f59e0b'],
         ['#ef4444', '#fde047', '#ffffff', '#fb923c'],
@@ -2670,14 +2878,16 @@
         ['#a855f7', '#fde047', '#f472b6', '#ffffff'],
         ['#22c55e', '#fef08a', '#34d399', '#ffffff']
       ];
-      const palettes = tMode === 'ninedarter' ? palettesNine : (tMode === 'bigfish' ? palettesFish : palettes180);
-      const count = burstCount || (tMode === 'ninedarter' ? 24 : (tMode === 'bigfish' ? 14 : 8));
+      const palettes = tMode === 'ninedarter'
+        ? palettesNine
+        : (tMode === 'bigfish' ? palettesFish : (tMode === 'triplebull' ? palettesBull : palettes180));
+      const count = burstCount || (tMode === 'ninedarter' ? 24 : (tMode === 'bigfish' ? 14 : (tMode === 'triplebull' ? 12 : 8)));
 
       for (let i = 0; i < count; i++) {
-        // Nine-Darter fires rapid triple salvos; Big Fish fires brisk double salvos
+        // Nine-Darter fires rapid triple salvos; Big Fish & Triple Bull fire brisk double salvos
         const delay = tMode === 'ninedarter'
           ? (Math.floor(i / 3) * 0.44 + (i % 3) * 0.09 + Math.random() * 0.06)
-          : (tMode === 'bigfish'
+          : ((tMode === 'bigfish' || tMode === 'triplebull')
             ? (Math.floor(i / 2) * 0.36 + (i % 2) * 0.11 + Math.random() * 0.08)
             : (i * 0.28 + Math.random() * 0.12));
         const startX = layout.w * (0.10 + Math.random() * 0.80);
@@ -2694,8 +2904,8 @@
           t: 0,
           dur: 0.38 + Math.random() * 0.16,
           colors: palettes[i % palettes.length],
-          sparkCount: tMode === 'ninedarter' ? 64 : (tMode === 'bigfish' ? 54 : 44),
-          mega: tMode === 'ninedarter' || tMode === 'bigfish'
+          sparkCount: tMode === 'ninedarter' ? 64 : ((tMode === 'bigfish' || tMode === 'triplebull') ? 54 : 44),
+          mega: tMode === 'ninedarter' || tMode === 'bigfish' || tMode === 'triplebull'
         });
       }
     }
@@ -2724,7 +2934,31 @@
 
     let gold180Timer = null;
     let bigFishTimer = null;
+    let tripleBullTimer = null;
     let nineDarterTimer = null;
+
+    function triggerTripleBullCelebration(isCheckout) {
+      const ov = document.getElementById('overlayTripleBull');
+      const sub = document.getElementById('tripleBullSub');
+      if (sub) {
+        sub.textContent = isCheckout ? '150 BULL · BULL · BULL CHECKOUT!' : 'BULL · BULL · BULL — HAT TRICK!';
+      }
+      ov.classList.remove('active');
+      void ov.offsetWidth;
+      ov.classList.add('active');
+      if (tripleBullTimer) clearTimeout(tripleBullTimer);
+      tripleBullTimer = setTimeout(() => {
+        ov.classList.remove('active');
+      }, 4050);
+
+      playTripleBullFanfare();
+      haptic(140);
+      setTimeout(() => haptic(120), 220);
+      setTimeout(() => haptic(170), 460);
+      spawnConfetti();
+      setTimeout(() => { if (state) spawnConfetti(); }, 850);
+      launchFireworksShow(12, 'triplebull');
+    }
 
     function trigger180Celebration() {
       const ov = document.getElementById('overlay180');
