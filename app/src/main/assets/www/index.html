@@ -626,6 +626,26 @@
       overflow: hidden;
     }
 
+    .tension-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(220, 38, 38, 0.36) 100%);
+      transition: opacity 0.14s ease-out;
+      z-index: 6;
+    }
+    .tension-vignette.beat {
+      opacity: 1;
+    }
+
+    .checkout-strip.tension {
+      background: rgba(220, 38, 38, 0.24);
+      border-color: rgba(248, 113, 113, 0.78);
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    }
+
     #gameCanvas {
       width: 100%;
       height: 100%;
@@ -1302,7 +1322,7 @@
       </div>
     </div>
 
-    <div class="version-note">Offline Android Edition · v1.5</div>
+    <div class="version-note">Offline Android Edition · v1.6</div>
   </section>
 
   <!-- ================= MATCH SETUP SCREEN ================= -->
@@ -1434,6 +1454,7 @@
 
     <!-- Dartboard & Throwing Canvas -->
     <div class="arena-wrap">
+      <div class="tension-vignette" id="tensionVignette"></div>
       <canvas id="gameCanvas"></canvas>
       <div class="callout-banner" id="calloutBanner">TREBLE 20!</div>
     </div>
@@ -2212,6 +2233,52 @@
       [0.22, 0.50, 0.82, 1.15, 1.50, 1.88, 2.28].forEach((dl) => playFireworkPop(dl));
     }
 
+    function playHeartbeatLubDub(intensity) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const boost = intensity || 1.0;
+
+      // Realistic warm low-frequency "lub-dub" double heartbeat thump
+      const beats = [
+        { offset: 0.00, fStart: 62, fEnd: 34, dur: 0.14, vol: 0.34 * boost }, // LUB
+        { offset: 0.21, fStart: 74, fEnd: 38, dur: 0.12, vol: 0.24 * boost }  // DUB
+      ];
+      beats.forEach((b) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(b.fStart, now + b.offset);
+        osc.frequency.exponentialRampToValueAtTime(b.fEnd, now + b.offset + b.dur);
+
+        const sub = ctx.createOscillator();
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(b.fStart * 1.5, now + b.offset);
+        sub.frequency.exponentialRampToValueAtTime(b.fEnd * 1.2, now + b.offset + b.dur);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 145;
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, now + b.offset);
+        g.gain.linearRampToValueAtTime(b.vol, now + b.offset + 0.022);
+        g.gain.exponentialRampToValueAtTime(0.001, now + b.offset + b.dur);
+
+        osc.connect(lp);
+        sub.connect(lp);
+        lp.connect(g).connect(ctx.destination);
+        osc.start(now + b.offset);
+        sub.start(now + b.offset);
+        osc.stop(now + b.offset + b.dur + 0.03);
+        sub.stop(now + b.offset + b.dur + 0.03);
+      });
+    }
+
+    function isPlayerOnDouble(p) {
+      if (!p || (config.gameMode !== '501' && config.gameMode !== '301')) return false;
+      return p.score === 50 || (p.score >= 2 && p.score <= 40 && p.score % 2 === 0);
+    }
+
     // ==================== CONFIG & GAME STATE ====================
     const config = {
       matchType: '2p',       // '2p' | 'cpu'
@@ -2318,6 +2385,8 @@
         lockPower: 0.5,
         lockPhase: 0,
         lockPulse: 0,
+        // Checkout double tension heartbeat
+        heartbeatTimer: 0.25,
         // Camera shake
         shake: 0
       };
@@ -3744,6 +3813,31 @@
             resolveDartHit(f.targetNx, f.targetNy, f.playerIdx);
           }
         }
+
+        // Tension heartbeat when active player is sitting on a finishing double (D1–D20 or Bull 50)
+        const curP = state.players[state.currentPlayer];
+        const onDouble = !state.turnEnded && !state.legOver && !state.matchOver && isPlayerOnDouble(curP);
+        if (onDouble) {
+          state.heartbeatTimer -= dt;
+          if (state.heartbeatTimer <= 0) {
+            const isMatchDart = curP.legsWon >= config.legsToWin - 1;
+            const interval = (state.dartsLeft === 1 || isMatchDart) ? 0.68 : (state.dartsLeft === 2 ? 0.78 : 0.90);
+            const intensity = (state.dartsLeft === 1 || isMatchDart) ? 1.25 : 1.0;
+            state.heartbeatTimer = interval;
+            playHeartbeatLubDub(intensity);
+            if (!curP.isCpu) haptic(14);
+            const vig = document.getElementById('tensionVignette');
+            if (vig) {
+              vig.classList.add('beat');
+              setTimeout(() => vig.classList.remove('beat'), 260);
+            }
+          }
+        } else {
+          state.heartbeatTimer = 0.25;
+          const vig = document.getElementById('tensionVignette');
+          if (vig) vig.classList.remove('beat');
+        }
+
         renderFrame(dt);
       }
       if (demoOpen) {
@@ -4013,8 +4107,14 @@
       // Smart checkout / target strip
       const cur = state.players[state.currentPlayer];
       const strip = document.getElementById('checkoutStrip');
+      const onDblNow = isPlayerOnDouble(cur);
+      strip.classList.toggle('tension', onDblNow && !state.legOver);
       if (config.gameMode === '501' || config.gameMode === '301') {
-        if (config.outRule === 'double' && CHECKOUTS[cur.score]) {
+        if (onDblNow) {
+          const dblName = cur.score === 50 ? 'BULLSEYE (50)' : ('DOUBLE ' + (cur.score / 2) + ' (D' + (cur.score / 2) + ')');
+          strip.textContent = '♥ ON A DOUBLE: ' + dblName + ' TO WIN!';
+          strip.classList.add('show');
+        } else if (config.outRule === 'double' && CHECKOUTS[cur.score]) {
           strip.textContent = 'CHECKOUT (' + cur.score + '): ' + CHECKOUTS[cur.score];
           strip.classList.add('show');
         } else if (config.outRule === 'straight' && cur.score <= 60 && cur.score > 0) {
