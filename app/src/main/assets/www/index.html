@@ -1011,7 +1011,7 @@
       </div>
     </div>
 
-    <div class="version-note">Offline Android Edition · v1.1</div>
+    <div class="version-note">Offline Android Edition · v1.2</div>
   </section>
 
   <!-- ================= MATCH SETUP SCREEN ================= -->
@@ -1336,6 +1336,22 @@
           navigator.vibrate(ms);
         }
       } catch (_) {}
+    }
+
+    function playLockClick() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(740, now);
+      osc.frequency.exponentialRampToValueAtTime(1180, now + 0.045);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
     }
 
     function playWhoosh() {
@@ -1685,6 +1701,7 @@
         // Aim-Lock timing bar
         lockPower: 0.5,
         lockPhase: 0,
+        lockPulse: 0,
         // Camera shake
         shake: 0
       };
@@ -2084,8 +2101,12 @@
 
     function getCurrentSwayOffset() {
       if (!state) return { dx: 0, dy: 0 };
+      // Aim-Lock mode genuinely locks the target solid (accuracy comes from the timing bar!)
+      if (config.controlMode === 'lock') {
+        return { dx: 0, dy: 0 };
+      }
       const p = state.swayPhase;
-      const amp = config.controlMode === 'lock' ? 0.075 : 0.028;
+      const amp = 0.028;
       return {
         dx: Math.sin(p * 1.9) * amp + Math.cos(p * 3.1) * amp * 0.35,
         dy: Math.cos(p * 1.45) * amp * 0.85 + Math.sin(p * 2.7) * amp * 0.3
@@ -2518,51 +2539,74 @@
       const col = p.idx === 0 ? '#f87171' : '#60a5fa';
 
       ctx.save();
-      // In Aim-Lock mode, draw the anchored bullseye pin + swaying precision ring
+      // In Aim-Lock mode, draw crisp solid target-lock brackets + snap ring (locked dead still!)
       if (config.controlMode === 'lock') {
-        const anchor = boardNormToCanvas(state.aimNx, state.aimNy);
-        ctx.strokeStyle = 'rgba(255,255,255,0.38)';
-        ctx.setLineDash([3, 3]);
-        ctx.lineWidth = 1.5;
+        const snap = state.lockPulse > 0 ? (1 + state.lockPulse * 0.55) : 1;
+        const b = 14 * snap;
+        const arm = 6;
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        // 4 corner lock brackets
         ctx.beginPath();
-        ctx.arc(anchor.x, anchor.y, 18, 0, Math.PI * 2);
+        // Top-left
+        ctx.moveTo(pt.x - b, pt.y - b + arm); ctx.lineTo(pt.x - b, pt.y - b); ctx.lineTo(pt.x - b + arm, pt.y - b);
+        // Top-right
+        ctx.moveTo(pt.x + b - arm, pt.y - b); ctx.lineTo(pt.x + b, pt.y - b); ctx.lineTo(pt.x + b, pt.y - b + arm);
+        // Bottom-right
+        ctx.moveTo(pt.x + b, pt.y + b - arm); ctx.lineTo(pt.x + b, pt.y + b); ctx.lineTo(pt.x + b - arm, pt.y + b);
+        // Bottom-left
+        ctx.moveTo(pt.x - b + arm, pt.y + b); ctx.lineTo(pt.x - b, pt.y + b); ctx.lineTo(pt.x - b, pt.y + b - arm);
         ctx.stroke();
-        ctx.setLineDash([]);
-      }
 
-      // Outer glow ring
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
-      ctx.stroke();
+        // Outer solid ring
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // Outer glow ring (Flick mode)
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
       // Crosshair ticks
       ctx.strokeStyle = '#fef08a';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(pt.x - 17, pt.y); ctx.lineTo(pt.x - 6, pt.y);
-      ctx.moveTo(pt.x + 6, pt.y);  ctx.lineTo(pt.x + 17, pt.y);
-      ctx.moveTo(pt.x, pt.y - 17); ctx.lineTo(pt.x, pt.y - 6);
-      ctx.moveTo(pt.x, pt.y + 6);  ctx.lineTo(pt.x, pt.y + 17);
+      ctx.moveTo(pt.x - 16, pt.y); ctx.lineTo(pt.x - 5, pt.y);
+      ctx.moveTo(pt.x + 5, pt.y);  ctx.lineTo(pt.x + 16, pt.y);
+      ctx.moveTo(pt.x, pt.y - 16); ctx.lineTo(pt.x, pt.y - 5);
+      ctx.moveTo(pt.x, pt.y + 5);  ctx.lineTo(pt.x, pt.y + 16);
       ctx.stroke();
 
       // Center dot
-      ctx.fillStyle = '#fef08a';
+      ctx.fillStyle = config.controlMode === 'lock' ? '#4ade80' : '#fef08a';
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 2.3, 0, Math.PI * 2);
+      ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
       // Live target badge next to reticle
       const preview = scoreBoardPoint(rx, ry);
       if (preview.label !== 'MISS') {
+        const badgeText = config.controlMode === 'lock' ? ('LOCK ' + preview.label) : preview.label;
+        const bw = config.controlMode === 'lock' ? 66 : 38;
         ctx.font = 'bold 10px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(10, 16, 13, 0.85)';
-        drawRoundRect(ctx, pt.x - 19, pt.y - 31, 38, 15, 5);
+        ctx.fillStyle = 'rgba(10, 16, 13, 0.88)';
+        drawRoundRect(ctx, pt.x - bw * 0.5, pt.y - 33, bw, 16, 5);
         ctx.fill();
-        ctx.fillStyle = '#fde047';
-        ctx.fillText(preview.label, pt.x, pt.y - 20);
+        if (config.controlMode === 'lock') {
+          ctx.strokeStyle = 'rgba(74, 222, 128, 0.75)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.fillStyle = config.controlMode === 'lock' ? '#86efac' : '#fde047';
+        ctx.fillText(badgeText, pt.x, pt.y - 22);
       }
       ctx.restore();
 
@@ -2652,9 +2696,16 @@
 
         // Moving marker
         const mx = bx + 6 + state.lockPower * (barW - 12);
-        ctx.fillStyle = '#fef08a';
+        const inGreen = Math.abs((state.lockPower - 0.5) * 2) <= 0.24;
+        ctx.fillStyle = inGreen ? '#4ade80' : '#fef08a';
         drawRoundRect(ctx, mx - 4, by - 3, 8, barH + 6, 3);
         ctx.fill();
+
+        // Crisp tap-to-throw cue underneath bar
+        ctx.font = '900 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = inGreen ? '#86efac' : 'rgba(245, 194, 73, 0.72)';
+        ctx.fillText(inGreen ? '★ TAP NOW! ★' : 'TAP CHANNEL TO THROW', layout.w * 0.5, by + barH + 15);
         ctx.restore();
       }
     }
@@ -2889,8 +2940,11 @@
           state.channelFlash.life = Math.max(0, state.channelFlash.life - dt * 2.6);
           if (state.channelFlash.life <= 0) state.channelFlash = null;
         }
+        if (state.lockPulse > 0) {
+          state.lockPulse = Math.max(0, state.lockPulse - dt * 3.8);
+        }
         if (config.controlMode === 'lock') {
-          state.lockPhase += dt * 3.1;
+          state.lockPhase += dt * 3.0;
           state.lockPower = 0.5 + 0.5 * Math.sin(state.lockPhase);
         }
 
@@ -2937,22 +2991,30 @@
       const pos = getPointerPos(ev);
 
       if (config.controlMode === 'lock') {
-        // If tapping on dartboard area, move target reticle there!
+        // Tapping/dragging ANYWHERE on the dartboard (or above Oche line) locks the target cleanly!
         const distFromBoard = Math.hypot(pos.x - layout.bx, pos.y - layout.by);
-        if (distFromBoard <= layout.br * 1.05 && pos.y < layout.throwTop + 14) {
+        if (distFromBoard <= layout.br * 1.05 || pos.y < layout.throwTop) {
           const norm = canvasToBoardNorm(pos.x, pos.y);
           state.aimNx = clamp(norm.nx, -0.92, 0.92);
           state.aimNy = clamp(norm.ny, -0.92, 0.92);
+          state.lockPulse = 1.0;
           state.dragging = true;
+          state.dragMode = 'lock';
+          playLockClick();
+          haptic(12);
           return;
         }
-        // Tapping lower throw zone fires dart using current sway + power bar accuracy!
-        const sway = getCurrentSwayOffset();
+        // Tapping inside the Throw Deck fires straight at the locked target based on Timing Bar accuracy!
         const powerErr = (state.lockPower - 0.5) * 2; // -1..+1 (0 is dead center green sweet spot)
-        const verticalOffset = -powerErr * 0.14;
-        const jitter = (Math.random() - 0.5) * 0.024;
-        state.channelFlash = { idx: state.activeChannel, life: 1.0, clean: Math.abs(powerErr) <= 0.28 };
-        launchDart(state.aimNx + sway.dx + jitter, state.aimNy + sway.dy + verticalOffset);
+        const absErr = Math.abs(powerErr);
+        const inGreen = absErr <= 0.24;
+        // Dead-on green timing hits your locked spot tightly; missing green scales error smoothly!
+        const excessErr = inGreen ? 0 : (Math.sign(powerErr) * (absErr - 0.24) / 0.76);
+        const verticalOffset = -excessErr * 0.20;
+        const horizSpread = (Math.random() - 0.5) * (inGreen ? 0.018 : (0.03 + Math.abs(excessErr) * 0.09));
+        const vertSpread = (Math.random() - 0.5) * (inGreen ? 0.018 : 0.035);
+        state.channelFlash = { idx: state.activeChannel, life: 1.0, clean: inGreen };
+        launchDart(state.aimNx + horizSpread, state.aimNy + verticalOffset + vertSpread);
         return;
       }
 
@@ -3578,15 +3640,19 @@
         }
 
         if (!landed) {
-          const swayX = showBar ? Math.sin(elapsed * 4) * 5 : 0;
           dctx.save();
-          dctx.strokeStyle = 'rgba(255,255,255,0.45)';
-          dctx.setLineDash([3, 3]);
-          dctx.beginPath(); dctx.arc(lockX, lockY, 12, 0, Math.PI * 2); dctx.stroke();
-          dctx.setLineDash([]);
-          dctx.strokeStyle = '#fef08a';
-          dctx.lineWidth = 1.6;
-          dctx.beginPath(); dctx.arc(lockX + swayX, lockY, 7, 0, Math.PI * 2); dctx.stroke();
+          // Crisp green target-lock brackets (target stays locked solid!)
+          const b = 10, arm = 4.5;
+          dctx.strokeStyle = '#4ade80';
+          dctx.lineWidth = 2;
+          dctx.beginPath();
+          dctx.moveTo(lockX - b, lockY - b + arm); dctx.lineTo(lockX - b, lockY - b); dctx.lineTo(lockX - b + arm, lockY - b);
+          dctx.moveTo(lockX + b - arm, lockY - b); dctx.lineTo(lockX + b, lockY - b); dctx.lineTo(lockX + b, lockY - b + arm);
+          dctx.moveTo(lockX + b, lockY + b - arm); dctx.lineTo(lockX + b, lockY + b); dctx.lineTo(lockX + b - arm, lockY + b);
+          dctx.moveTo(lockX - b + arm, lockY + b); dctx.lineTo(lockX - b, lockY + b); dctx.lineTo(lockX - b, lockY + b - arm);
+          dctx.stroke();
+          dctx.fillStyle = '#4ade80';
+          dctx.beginPath(); dctx.arc(lockX, lockY, 2.2, 0, Math.PI * 2); dctx.fill();
           dctx.restore();
         }
 
