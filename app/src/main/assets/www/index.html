@@ -1215,7 +1215,7 @@
       </div>
     </div>
 
-    <div class="version-note">Offline Android Edition · v1.3</div>
+    <div class="version-note">Offline Android Edition · v1.4</div>
   </section>
 
   <!-- ================= MATCH SETUP SCREEN ================= -->
@@ -1450,7 +1450,7 @@
     </svg>
     <div class="bigfish-num">170</div>
     <div class="bigfish-title">★ THE BIG FISH! ★</div>
-    <div class="bigfish-sub">T20 · T20 · BULLSEYE CHECKOUT</div>
+    <div class="bigfish-sub" id="bigFishSub">T20 · T20 · BULLSEYE CHECKOUT</div>
   </div>
 
   <!-- ================= NINE-DARTER (PERFECT LEG) SPECTACLE ================= -->
@@ -2351,10 +2351,11 @@
         life: 1.0
       });
 
-      // Check legendary feats: Nine-Darter (Perfect Leg), The Big Fish (170 Checkout), and 180!
-      const hitThreeT20 = state.turnHits.length === 3 && state.turnHits.every((h) => h.num === 20 && h.mult === 3);
-      const isBigFish = legWon && (config.gameMode === '501' || config.gameMode === '301') &&
-        state.turnStartScore === 170 && state.turnTotal === 170 && state.turnHits.length === 3;
+      // Check legendary feats: Nine-Darter (Perfect Leg), The Big Fish (T20·T20·BULL = 170), and 180!
+      const hitThreeT20 = !busted && state.turnHits.length === 3 && state.turnHits.every((h) => h.num === 20 && h.mult === 3);
+      const t20Count = state.turnHits.filter((h) => h.num === 20 && h.mult === 3).length;
+      const innerBullCount = state.turnHits.filter((h) => h.num === 25 && h.points === 50).length;
+      const isBigFish = !busted && state.turnHits.length === 3 && t20Count === 2 && innerBullCount === 1;
       const isNineDarter = legWon && config.gameMode === '501' && p.legDartsThrown === 9;
       const isSixDarter301 = legWon && config.gameMode === '301' && p.legDartsThrown === 6;
 
@@ -2369,14 +2370,25 @@
           p.tons++;
           calloutText = '';
           trigger180Celebration();
+        } else if (isBigFish) {
+          p.tons++;
+          calloutText = '';
+          triggerBigFishCelebration(false);
         } else if (config.gameMode === '501' || config.gameMode === '301') {
           if (state.turnTotal >= 100) p.tons++;
-          if (state.turnTotal >= 140) {
-            calloutText = 'TON FORTY! (' + state.turnTotal + ')';
+          if (state.turnTotal > 140) {
+            calloutText = 'MASSIVE ' + state.turnTotal + '!';
             calloutStyle = 'mega';
             playFanfare(true);
-          } else if (state.turnTotal >= 100) {
-            calloutText = 'TON! (' + state.turnTotal + ')';
+          } else if (state.turnTotal === 140) {
+            calloutText = 'TON FORTY! (140)';
+            calloutStyle = 'mega';
+            playFanfare(true);
+          } else if (state.turnTotal === 100) {
+            calloutText = 'ONE HUNDRED! (100)';
+            playFanfare(false);
+          } else if (state.turnTotal > 100) {
+            calloutText = 'TON PLUS! (' + state.turnTotal + ')';
             playFanfare(false);
           }
         }
@@ -2391,7 +2403,7 @@
           winModalDelay = 5100;
         } else if (isBigFish) {
           calloutText = '';
-          triggerBigFishCelebration();
+          triggerBigFishCelebration(true);
           winFeatText = '🐟 THE BIG FISH — 170 CHECKOUT!';
           winModalDelay = 4400;
         } else if (hitThreeT20 || state.turnTotal === 180) {
@@ -2425,7 +2437,7 @@
 
       if (state.dartsLeft <= 0) {
         state.turnEnded = true;
-        const delay = is180 ? 3450 : (p.isCpu ? 1050 : 850);
+        const delay = isBigFish ? 4450 : (is180 ? 3450 : (p.isCpu ? 1050 : 850));
         setTimeout(() => {
           if (!state || state.legOver || state.matchOver) return;
           if (config.matchType === '2p') {
@@ -2732,8 +2744,12 @@
       launchFireworksShow(8, '180');
     }
 
-    function triggerBigFishCelebration() {
+    function triggerBigFishCelebration(isCheckout) {
       const ov = document.getElementById('overlayBigFish');
+      const sub = document.getElementById('bigFishSub');
+      if (sub) {
+        sub.textContent = isCheckout ? 'T20 · T20 · BULLSEYE CHECKOUT!' : 'T20 · T20 · BULLSEYE — 170!';
+      }
       ov.classList.remove('active');
       void ov.offsetWidth;
       ov.classList.add('active');

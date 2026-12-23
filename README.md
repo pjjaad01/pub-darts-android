@@ -21,5 +21,5 @@ Offline two-player portrait darts game for Android (**2-Player Pass & Play** + o
    git remote add origin https://github.com/pjjaad01/pub-darts-android.git
    git push -u origin main
    ```
-3. Open **Actions → Build Pub Darts Pro APK → Artifacts** and download **`Pub-Darts-Pro-v1.3.apk`**.
+3. Open **Actions → Build Pub Darts Pro APK → Artifacts** and download **`Pub-Darts-Pro-v1.4.apk`**.
 4. Transfer to your Android phone and install!
